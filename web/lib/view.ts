@@ -66,7 +66,7 @@ export interface Diagnosis {
   query: string;
   kind: "topic" | "region" | "brand" | "none";
   topic: string;
-  region: { name: string; slug: string } | null;
+  region: { name: string; slug: string; sido?: string | null } | null;
   category: { key: string; name: string } | null;
   brand: BrandLens | null;
   regionLens: RegionLens | null;
@@ -84,9 +84,9 @@ export function todoLine(types: { type: string; label: string; count: number }[]
   if (!s) return "답변이 모자라 아직 판단하기 어려워요.";
   const useful = types.filter((t) => t.type !== "other").slice(0, 2);
   if (s.noCitationRate >= 0.5 || useful.length === 0) {
-    return "AI들이 근거로 삼을 출처가 거의 없어요. 공식 웹사이트에 정확한 공식 정보를 직접 올려 두세요.";
+    return "근거 출처가 거의 없어요. 공식 웹사이트에 정확한 공식 정보를 올려 두세요.";
   }
-  return `AI들은 주로 ${josa(useful.map((t) => t.label).join(", "), "을")} 근거로 써요. 그곳에 있는 공식 정보(이름, 위치, 운영 정보)가 정확한지 먼저 확인하세요.`;
+  return `AI는 주로 ${josa(useful.map((t) => t.label).join("·"), "을")} 봐요. 그곳의 공식 정보가 정확한지 확인하세요.`;
 }
 
 export function buildView(r: QuestionResults, meta: QuestionListItem | undefined, brandId: string | null): QuestionView {

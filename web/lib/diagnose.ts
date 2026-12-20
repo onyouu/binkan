@@ -32,6 +32,16 @@ function pickBrand(hits: EntityHit[], topic: string, exactOnly: boolean): Entity
   return hits.find((h) => names(h).some((n) => n.includes(t))) ?? null;
 }
 
+/** 시·군·구라면 위로 올라가 시·도 slug를 찾는다(지도 강조용). */
+function sidoOf(region: Region, regions: Region[]): string | null {
+  let r: Region | undefined = region;
+  for (let i = 0; r && i < 4; i++) {
+    if (r.level === "sido") return r.slug;
+    r = regions.find((x) => x.id === r!.parent_id);
+  }
+  return null;
+}
+
 function withRegionNotice(out: Diagnosis, hit: EntityHit, region: Region | null): Diagnosis {
   if (region) out.notice = `${josa(hit.name, "은")} 브랜드라서 지역을 나누지 않고 전국 기준으로 보여 드려요.`;
   return out;
@@ -171,7 +181,7 @@ export async function diagnose(raw: string): Promise<Diagnosis> {
   const regions = await api.regions();
   const { topic, region } = parseQuery(query, regions);
   out.topic = topic;
-  out.region = region ? { name: region.name_ko, slug: region.slug } : null;
+  out.region = region ? { name: region.name_ko, slug: region.slug, sido: sidoOf(region, regions) } : null;
 
   if (!topic && region) return finish(await regionOnly(out, region, regions));
 
