@@ -1,0 +1,22 @@
+# 비밀
+.env
+.env.*
+!.env.example
+
+# 수집 원자료 (커밋 금지)
+data/raw/
+data/*.sqlite
+data/*.sqlite-*
+data/*
+!data/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Node / Next.js
+node_modules/
+web/.next/
+web/out/
