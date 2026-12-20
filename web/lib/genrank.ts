@@ -2,7 +2,7 @@
 // 응답은 Next.js 데이터 캐시에 12시간 보관한다. 측정은 주 1회라 같은 검색이 반복돼도 쿼터를 거의 쓰지 않는다.
 import "server-only";
 
-import type { Category, EntityHit, QuestionListItem, QuestionResults, Region } from "./types";
+import type { Category, EntityHit, EntityOverview, QuestionListItem, QuestionResults, Region } from "./types";
 
 const BASE = process.env.GENRANK_BASE_URL ?? "https://www.genrank.com/api/v2";
 const REVALIDATE_S = 12 * 60 * 60;
@@ -55,6 +55,9 @@ export const api = {
     }).then((b) => b.questions),
   searchEntities: (q: string) =>
     get<{ entities: EntityHit[] }>("/entities/search", { q, limit: 5 }).then((b) => b.entities),
+  entityOverview: (id: string) => get<EntityOverview>(`/entities/${encodeURIComponent(id)}/overview`),
+  topCategories: () =>
+    get<{ categories: Category[] }>("/categories", { limit: 1000 }).then((b) => b.categories.filter((c) => c.level === 1)),
   /** 최대 50개 질문의 최신 결과. 질문 하나당 일 쿼터 1을 쓰지만 분당 한도는 요청 1건이다. */
   bulkResults: (slugs: string[], regionId?: string) =>
     get<{ results: QuestionResults[]; missing: string[] }>("/questions/results", {

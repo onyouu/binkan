@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   blankScore,
+  consensus,
   currentCells,
   demand,
   disagreement,
@@ -76,7 +77,21 @@ describe("disagreement", () => {
     const cells = ["m1", "m2", "m3"].flatMap((m) => ["a", "b", "c", "d", "e"].map((e) => cell(m, e, 4)));
     const d = disagreement(cells)!;
     expect(d.D).toBe(0);
+    expect(d.consensus).toBe(5);
     expect(d.Dprime).toBe(0);
+  });
+
+  it("함께 꼽은 곳이 있으면 같은 겹침이라도 엇갈림이 낮다", () => {
+    // 4개 AI. split: 서로 다 다름. agree: 'a'와 'b'를 3곳이 함께 꼽음
+    const uniq = (m: string, p: string) => [1, 2, 3, 4, 5].map((i) => cell(m, `${p}${i}`, 4));
+    const split = disagreement(["m1", "m2", "m3", "m4"].flatMap((m) => uniq(m, m)))!;
+    const agree = disagreement([
+      ...["m1", "m2", "m3"].flatMap((m) => [cell(m, "a", 4), cell(m, "b", 4), ...uniq(m, m).slice(0, 3)]),
+      ...uniq("m4", "m4"),
+    ])!;
+    expect(split.consensus).toBe(0);
+    expect(agree.consensus).toBe(2);
+    expect(agree.Dprime).toBeLessThan(split.Dprime);
   });
 
   it("서로 전혀 안 겹치면 엇갈림이 최대", () => {
@@ -107,6 +122,21 @@ describe("disagreement", () => {
 
   it("언급 있는 표면이 2개 미만이면 판단하지 않는다", () => {
     expect(disagreement([cell("m1", "a", 2)])).toBeNull();
+  });
+});
+
+describe("consensus", () => {
+  it("절반 이상(올림)이 꼽은 대상만", () => {
+    const tops = new Map([
+      ["m1", ["a", "b"]],
+      ["m2", ["a", "c"]],
+      ["m3", ["b", "d"]],
+    ]);
+    // 3곳 중 2곳 이상
+    expect(consensus(tops)).toEqual([
+      { id: "a", votes: 2 },
+      { id: "b", votes: 2 },
+    ]);
   });
 });
 

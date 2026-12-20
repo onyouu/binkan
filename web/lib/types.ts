@@ -91,3 +91,11 @@ export interface EntityHit {
   website: string | null;
   categories: { key: string; name_ko: string; level: number }[];
 }
+
+export interface EntityOverview {
+  entity: { id: string; slug: string; name: string; website: string | null };
+  categories: { key: string; name_ko: string; level: number; rank: number; total: number; questions: number }[];
+  questions: { slug: string; text: string; status: "active" | "retired" }[];
+  co_mentions: { id: string; name: string; answers: number }[];
+  sources: { domain: string; type: string; answers: number; questions: number; surfaces: number }[];
+}

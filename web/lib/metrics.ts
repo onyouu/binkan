@@ -3,7 +3,9 @@
 // 불일치: AI별 4주 언급 상위 5개 집합의 쌍별 자카드 평균 A, D = 1 - A.
 // 넓은 질문 보정: 후보가 많으면 우연히도 덜 겹친다. 같은 후보 풀에서 무작위로 뽑았을 때의
 // 기대 자카드 E를 초기하분포로 정확히 계산하고, 우연 대비 일치 kappa = (A - E) / (1 - E)를 구한다.
-// 보정된 엇갈림 D' = 1 - kappa (0~1로 자름). 전체 질문을 미리 모으지 않아도 질문 하나만으로 계산된다.
+// 우연 대비 엇갈림 = 1 - kappa (0~1로 자름). 전체 질문을 미리 모으지 않아도 질문 하나만으로 계산된다.
+// 실제 데이터에서는 kappa가 대개 0~0.3이라, 'AI 절반 이상이 함께 꼽은 곳의 수'(합의)를 더해 변별력을 얻는다.
+// 엇갈림 D' = (우연 대비 엇갈림 + 합의 부족) / 2, 합의 부족 = 1 - min(1, 함께 꼽은 곳 / 3).
 // 출처 빈약 S: 최신 주 답변에서 (인용 없는 답변 비율, 도메인 HHI, 도메인 다양성 부족)의 평균.
 
 import type { Cell, Citation, QuestionResults, ResponseRow } from "./types";
@@ -66,8 +68,26 @@ export function topSets(cells: Cell[], k = TOP_K): Map<string, string[]> {
   return out;
 }
 
+/** 표면 절반 이상(올림, 최소 2곳)이 상위 k개에 함께 꼽은 대상 id. 많이 꼽힌 순. */
+export function consensus(tops: Map<string, string[]>): { id: string; votes: number }[] {
+  const n = tops.size;
+  if (n < 2) return [];
+  const need = Math.max(2, Math.ceil(n / 2)); // 적어도 두 곳
+  const votes = new Map<string, number>();
+  for (const ids of tops.values()) for (const id of ids) votes.set(id, (votes.get(id) ?? 0) + 1);
+  return [...votes]
+    .filter(([, v]) => v >= need)
+    .map(([id, v]) => ({ id, votes: v }))
+    .sort((a, b) => b.votes - a.votes || a.id.localeCompare(b.id));
+}
+
+/** 함께 꼽은 곳이 이 수 이상이면 '합의 부족' 항목은 0. */
+export const CONSENSUS_TARGET = 3;
+
 export interface Disagreement {
   surfaces: number; // 언급이 있는 표면 수
+  consensus: number; // 절반 이상이 함께 꼽은 대상 수
+  chanceSplit: number; // 1 - kappa, 0~1 (우연 대비 엇갈림)
   pool: number; // 한 번이라도 언급된 서로 다른 대상 수
   agreement: number; // A
   chance: number; // E
@@ -96,8 +116,22 @@ export function disagreement(cells: Cell[], k = TOP_K): Disagreement | null {
   const A = sumA / pairs;
   const E = sumE / pairs;
   const kappa = E >= 1 ? 1 : (A - E) / (1 - E);
-  const Dprime = Math.min(1, Math.max(0, 1 - kappa));
-  return { surfaces: models.length, pool, agreement: A, chance: E, kappa, D: 1 - A, Dprime };
+  const chanceSplit = Math.min(1, Math.max(0, 1 - kappa));
+  const agreed = consensus(tops).length;
+  const lackOfConsensus = 1 - Math.min(1, agreed / CONSENSUS_TARGET);
+  // 최종 엇갈림: 우연 대비 엇갈림과 합의 부족의 평균. 후보가 넓어도 여러 AI가 함께 꼽는 곳이 있으면 낮아진다.
+  const Dprime = (chanceSplit + lackOfConsensus) / 2;
+  return {
+    surfaces: models.length,
+    consensus: agreed,
+    chanceSplit,
+    pool,
+    agreement: A,
+    chance: E,
+    kappa,
+    D: 1 - A,
+    Dprime,
+  };
 }
 
 /** 도메인별 비중의 허핀달 지수(0~1). 인용이 없으면 null. */
@@ -169,10 +203,14 @@ export function blankScore(d: Disagreement | null, s: SourceWeakness | null): nu
   return d.Dprime * s.S;
 }
 
+/** 빈칸 점수 구간. 예시 검색 질문들의 분포(2026-12-20 주)를 보고 정한 값. */
+export const BLANK_HIGH = 0.2;
+export const BLANK_MID = 0.1;
+
 export function level(x: number | null): "높음" | "보통" | "낮음" | "판단 불가" {
   if (x === null) return "판단 불가";
-  if (x >= 0.5) return "높음";
-  if (x >= 0.25) return "보통";
+  if (x >= BLANK_HIGH) return "높음";
+  if (x >= BLANK_MID) return "보통";
   return "낮음";
 }
 
