@@ -1,4 +1,5 @@
 // 화면용 가공. 순수 함수라 서버·스냅숏 스크립트·테스트에서 함께 쓴다.
+import { josa } from "./josa";
 import {
   blankScore,
   consensus,
@@ -85,7 +86,7 @@ export function todoLine(types: { type: string; label: string; count: number }[]
   if (s.noCitationRate >= 0.5 || useful.length === 0) {
     return "AI들이 근거로 삼을 출처가 거의 없어요. 공식 웹사이트에 정확한 공식 정보를 직접 올려 두세요.";
   }
-  return `AI들은 주로 ${useful.map((t) => t.label).join(", ")}을 근거로 써요. 그곳에 있는 공식 정보(이름, 위치, 운영 정보)가 정확한지 먼저 확인하세요.`;
+  return `AI들은 주로 ${josa(useful.map((t) => t.label).join(", "), "을")} 근거로 써요. 그곳에 있는 공식 정보(이름, 위치, 운영 정보)가 정확한지 먼저 확인하세요.`;
 }
 
 export function buildView(r: QuestionResults, meta: QuestionListItem | undefined, brandId: string | null): QuestionView {

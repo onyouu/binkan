@@ -3,6 +3,7 @@
 import "server-only";
 
 import { api, GenRankError } from "./genrank";
+import { josa } from "./josa";
 import { parseQuery } from "./query";
 import type { Category, EntityHit, QuestionListItem, QuestionResults, Region } from "./types";
 import { buildView, regionSummary, type BrandLens, type Diagnosis } from "./view";
@@ -20,14 +21,20 @@ function pickCategory(cats: Category[]): Category | null {
 
 const norm = (s: string) => s.replace(/\s+/g, "").toLowerCase();
 
-function pickBrand(hits: EntityHit[], topic: string): EntityHit | null {
+/** 질문 문장 매치 점수가 이 값 이상이면 이름이 일부만 겹치는 브랜드보다 주제로 본다 */
+const LOOSE_TOPIC_SCORE = 0.4;
+
+function pickBrand(hits: EntityHit[], topic: string, exactOnly: boolean): EntityHit | null {
   const t = norm(topic);
   if (t.length < 2) return null;
-  return (
-    hits.find((h) => [h.name, ...(h.aliases ?? [])].some((n) => norm(n) === t)) ??
-    hits.find((h) => [h.name, ...(h.aliases ?? [])].some((n) => norm(n).includes(t))) ??
-    null
-  );
+  const names = (h: EntityHit) => [h.name, ...(h.aliases ?? [])].map(norm);
+  if (exactOnly) return hits.find((h) => names(h).includes(t)) ?? null;
+  return hits.find((h) => names(h).some((n) => n.includes(t))) ?? null;
+}
+
+function withRegionNotice(out: Diagnosis, hit: EntityHit, region: Region | null): Diagnosis {
+  if (region) out.notice = `${josa(hit.name, "은")} 브랜드라서 지역을 나누지 않고 전국 기준으로 보여 드려요.`;
+  return out;
 }
 
 function domainOf(url: string | null): string | null {
@@ -67,7 +74,7 @@ async function regionOnly(out: Diagnosis, region: Region, regions: Region[]): Pr
       .filter((r) => r.parent_id === region.id && r.leaves.length)
       .map((r) => ({ name: r.name_ko, slug: r.slug, topics: r.leaves.filter((l) => l.published).length }))
       .sort((a, b) => b.topics - a.topics);
-    if (!out.children.length) out.gaps.push(`${region.name_ko}은 아직 지역 단위로 측정하지 않아요.`);
+    if (!out.children.length) out.gaps.push(`${josa(region.name_ko, "은")} 아직 지역 단위로 측정하지 않아요.`);
     return out;
   }
   if (unpublished) out.gaps.push(`${region.name_ko}: 측정은 하지만 아직 공개 기준에 못 미친 주제가 ${unpublished}개 있어요.`);
@@ -104,7 +111,7 @@ async function brandLens(out: Diagnosis, hit: EntityHit): Promise<Diagnosis> {
     .map((q) => q.slug)
     .slice(0, MAX_BRAND_QUESTIONS);
   if (!slugs.length) {
-    out.gaps.push(`${lens.name}은 아직 전국 질문 답변에 나온 적이 없어요.`);
+    out.gaps.push(`${josa(lens.name, "은")} 아직 전국 질문 답변에 나온 적이 없어요.`);
     return out;
   }
   const bulk = await api.bulkResults(slugs);
@@ -124,12 +131,13 @@ async function topicLens(out: Diagnosis, cat: Category, region: Region | null): 
   let regional: QuestionResults[] = [];
   if (region) {
     const pair = region.leaves.find((l) => l.key === cat.key);
-    if (pair) {
-      if (!pair.published) out.gaps.push(`${region.name_ko} ${cat.name_ko}: 측정은 하지만 아직 공개 기준에 못 미쳤어요.`);
+    if (pair && !pair.published) {
+      out.gaps.push(`${region.name_ko} ${cat.name_ko}: 측정은 하지만 아직 공개 기준에 못 미쳐서 전국 결과를 보여 드려요.`);
+    } else if (pair) {
       national = national.slice(0, MAX_QUESTIONS - 1);
       regional = (await api.bulkResults([`${cat.key}--${region.slug}`], region.id)).results;
     } else {
-      out.gaps.push(`${region.name_ko}에서는 "${cat.name_ko}"을 지역 단위로 측정하지 않아요. 전국 결과를 보여 드려요.`);
+      out.gaps.push(`${region.name_ko}에서는 ${josa(`"${cat.name_ko}"`, "을")} 지역 단위로 측정하지 않아요. 전국 결과를 보여 드려요.`);
     }
   }
   if (!national.length && !regional.length) {
@@ -145,9 +153,11 @@ async function topicLens(out: Diagnosis, cat: Category, region: Region | null): 
 }
 
 function finish(out: Diagnosis): Diagnosis {
-  for (const q of out.questions) {
-    const partial = q.surfaces.filter((s) => s.trials > 0 && s.trials < 4).length;
-    if (partial) out.gaps.push(`"${q.text}": 4주 측정이 다 차지 않은 AI가 ${partial}곳 있어요.`);
+  const partial = out.questions.filter((q) => q.surfaces.some((s) => s.trials > 0 && s.trials < 4));
+  if (partial.length === 1) {
+    out.gaps.push(`${josa(`"${partial[0].text}"`, "은")} 아직 4주치 측정이 다 차지 않았어요.`);
+  } else if (partial.length > 1) {
+    out.gaps.push(`질문 ${partial.length}개는 아직 4주치 측정이 다 차지 않았어요. 최근에 측정을 시작한 질문이라 값이 더 흔들릴 수 있어요.`);
   }
   out.questions.sort((a, b) => Number(b.regional) - Number(a.regional) || (b.blank ?? -1) - (a.blank ?? -1));
   out.weekStart = out.questions[0]?.weekStart ?? null;
@@ -169,18 +179,24 @@ export async function diagnose(raw: string): Promise<Diagnosis> {
   const cat = pickCategory(cats);
   if (cat) return finish(await topicLens(out, cat, region));
 
-  const hit = pickBrand(await api.searchEntities(topic), topic);
-  if (hit) {
-    if (region) out.notice = `${hit.name}은 지역별 진단을 아직 지원하지 않아 전국 기준으로 보여 드려요.`;
-    return finish(await brandLens(out, hit));
+  const hits = await api.searchEntities(topic);
+  const exact = pickBrand(hits, topic, true);
+  if (exact) return finish(await brandLens(withRegionNotice(out, exact, region), exact));
+
+  // 이름이 같은 주제·브랜드가 없으면, 질문 문장에 그 말이 자주 들어간 주제를 먼저 쓴다
+  const loose = cats[0];
+  if (loose && (loose.match?.score ?? 0) >= LOOSE_TOPIC_SCORE) {
+    out.notice = `${josa(`"${topic}"`, "과")} 이름이 같은 주제는 없어서, 질문에 ${josa(`"${topic}"`, "이")} 자주 들어간 "${loose.name_ko}" 주제로 보여 드려요.`;
+    return finish(await topicLens(out, loose, region));
   }
-  // 이름이 맞는 주제가 없으면 질문 문장에서 찾은 주제를 쓴다
-  if (cats[0]) {
-    out.notice = `"${topic}"과 이름이 같은 주제가 없어서, 질문에 "${topic}"이 들어간 "${cats[0].name_ko}" 주제를 보여 드려요.`;
-    return finish(await topicLens(out, cats[0], region));
+  const partial = pickBrand(hits, topic, false);
+  if (partial) return finish(await brandLens(withRegionNotice(out, partial, region), partial));
+  if (loose) {
+    out.notice = `${josa(`"${topic}"`, "과")} 딱 맞는 주제가 없어서, 가장 가까운 "${loose.name_ko}" 주제를 보여 드려요.`;
+    return finish(await topicLens(out, loose, region));
   }
   out.notice = `"${topic}"에 맞는 주제나 브랜드를 찾지 못했어요. 다른 말로 찾아보세요.`;
-  out.gaps.push(`"${topic}"은 GenRank가 아직 질문으로 측정하지 않아요.`);
+  out.gaps.push(`${josa(`"${topic}"`, "은")} GenRank가 아직 질문으로 측정하지 않아요.`);
   return out;
 }
 
