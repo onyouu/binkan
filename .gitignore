@@ -28,3 +28,4 @@ CLAUDE*.md
 # Next.js 자동 생성
 web/next-env.d.ts
 web/.env.local
+*.tsbuildinfo
