@@ -24,3 +24,7 @@ web/out/
 # 내부 작업 문서 (공개 저장소에 올리지 않음)
 CLAUDE.md
 CLAUDE*.md
+
+# Next.js 자동 생성
+web/next-env.d.ts
+web/.env.local
