@@ -217,7 +217,7 @@ export default async function SearchPage({ searchParams }: Props) {
         <section className="questions">
           <h2>질문별 진단</h2>
           <p className="sub">
-            {d.region && d.kind === "topic" ? "지역 질문을 먼저, " : ""}빈칸 점수가 높은 순서예요. 카드를 누르면 펼쳐져요.
+            {d.questions.some((x) => x.regional) ? "지역 질문을 먼저, " : ""}빈칸 점수가 높은 순서예요. 카드를 누르면 펼쳐져요.
           </p>
           {d.questions.map((qv, i) => (
             <QuestionCard key={qv.slug} q={qv} brand={d!.brand?.name ?? null} open={i === 0} />
