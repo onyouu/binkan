@@ -1,12 +1,12 @@
 # Phase 0 확인 결과 (probe)
 
 - 확인일: 2026-12-20 (KST 23:5x), API v2.11.2, 계산법 7.2
-- 근거: 공개 문서(`docs/api-ref/`, 키 없이 받음) + 키로 호출한 9건. 원본은 `data/raw/20261220/`(gitignore), 요약은 `data/probe_summary.json`
+- 근거: 공개 문서(https://www.genrank.com/api/v2/docs.md, openapi.json; 키 없이 받음) + 키로 호출한 9건. 원본은 `data/raw/20261220/`(gitignore), 요약은 `data/probe_summary.json`
 - 쓴 호출: **9건** (`/models`, `/methodology`, `/regions`, `/categories?limit=1000`, `/categories/places-cafes/questions`, `/questions/cafes-best-general/results`, `/questions/places-cafes--busan/results`, `/categories/products-food-coffee/questions`, `/questions/food-coffee-best-capsule-coffee/results`). `/api/v2`와 `openapi.json`은 키 없이 공개라 쿼터를 쓰지 않았다.
 
 ## 가장 중요한 발견: 받은 키는 대회 키가 아니라 일반 키다
 
-모든 응답 헤더가 `X-RateLimit-Limit: 10`, `X-Quota-Limit: 100`, `X-Quota-Month-Limit: 1000`이다. 문서의 "사이트에서 발급한 키: 분당 10, 일 100, 월 1,000"과 같고, CLAUDE.md의 대회 키(분당 20, 일 1,000, 월 10,000)가 아니다. 이 키로는 12월 남은 쿼터가 991건이라 전국 질문 전체(약 2,940건)도 받을 수 없다. 수집기는 헤더를 읽어 분당 8건으로 스스로 낮췄고, `.env`의 일·월 상한도 95/950으로 낮춰 두었다.
+모든 응답 헤더가 `X-RateLimit-Limit: 10`, `X-Quota-Limit: 100`, `X-Quota-Month-Limit: 1000`이다. 문서의 "사이트에서 발급한 키: 분당 10, 일 100, 월 1,000"과 같고, 공모전 안내의 대회 키(분당 20, 일 1,000, 월 10,000)가 아니다. 이 키로는 12월 남은 쿼터가 991건이라 전국 질문 전체(약 2,940건)도 받을 수 없다. 수집기는 헤더를 읽어 분당 8건으로 스스로 낮췄고, `.env`의 일·월 상한도 95/950으로 낮춰 두었다.
 
 ## 질문별 답
 
@@ -47,14 +47,14 @@
 - 표본: 카페 8개 질문은 0/8(모두 `estimate_only`), 커피 12개는 7/12에 `signals`가 있었다(`naver_pc`만 채워지고 `naver_mobile`, `google`은 null). 표본이 작아 전체 비율은 질문 목록을 다 받은 뒤 계산한다. 결과 응답(`/results`)에는 수요 필드가 없다.
 
 ### 6. 계산법 버전과 publish_gate
-- 현재 **7.2**(2026-12-20부터), 다음 7.3(2026-12-27). CLAUDE.md의 "3.x→4.x"는 이미 지난 이야기다.
+- 현재 **7.2**(2026-12-20부터), 다음 7.3(2026-12-27). 기획 단계에서 가정한 "3.x→4.x"는 이미 지난 이야기다.
 - 4.0(2026-10-25): 한국 지수 주간 측정(일요일 03:00 KST)과 4주 창 시작, **3.x와 비교 불가**. 7.0(2026-12-06): 한국 4.x를 번호만 바꿔 이어 가며 **6개 표면 체제** 시작. 7.1(12-13) 대상 정리, 7.2(12-20) 독자 제안 질문, 7.3(12-27) 카테고리당 집계 질문 최대 8개.
 - 현재 4주 창(11-29~12-20)은 모두 7.x이다. 4주 전 창(재측정 신뢰도 검증)은 11/1~11/22로 4.2~4.3이라 표면 구성이 다르다(8개).
 - **`publish_gate`와 `question_rank_formula`는 문서에 있지만 응답에서는 null.** 질문 목록의 `gate`도 전국 질문에서 null. 공개 여부는 `/regions`의 `published`만 실제로 쓸 수 있다. 지역 질문 목록(`region_id` 지정)의 `gate`는 아직 확인 안 함.
 
 ### 7. 질문 전체 열거와 예상 호출 수
 - `/categories` 결과: 카테고리 622개(1단계 12, 2단계 141, 3단계 469), 잎 558개. 잎당 질문 최대 8개.
-- 활성 전국 질문 합계 **2,938개**(최상위 12개 `questions` 합), 지역 질문 합계 **3,611개**(`regional_questions`) → 합 약 6,550개. CLAUDE.md의 "약 6,500개"는 전국+지역 합이다.
+- 활성 전국 질문 합계 **2,938개**(최상위 12개 `questions` 합), 지역 질문 합계 **3,611개**(`regional_questions`) → 합 약 6,550개. 기획 단계의 "약 6,500개"는 전국+지역 합이다.
 - `/categories/{key}/questions`는 **하위 카테고리 질문까지 포함**하고 `limit≤200`, `offset`, `total`을 지원한다. 최상위 12개를 페이지로 돌면 **약 19건**으로 전국 질문 전체를 열거할 수 있다(잎 단위로 돌 때 예상한 ~560건보다 훨씬 적다). 지역 질문 slug는 `/regions`로 만든다(0건).
 
 ### 8. 답변 전문 속 브랜드별 구체적 사실
@@ -75,7 +75,7 @@
 4. `/categories`의 `geo_mode`가 622개 모두 null이다.
 5. 전국 질문 목록의 `gate`가 null이다.
 6. ETag가 약한 ETag(`W/"..."`)다(문서는 strong ETag).
-7. CLAUDE.md와 다른 점: 계산법은 7.x, 표면은 8개가 아니라 6개이고 모두 웹 검색을 쓴다. `citations[].type`은 이미 채워져 있다.
+7. 기획 단계 가정과 다른 점: 계산법은 7.x, 표면은 8개가 아니라 6개이고 모두 웹 검색을 쓴다. `citations[].type`은 이미 채워져 있다.
 
 ## 지표 설계에 주는 영향 (Phase 2 메모)
 

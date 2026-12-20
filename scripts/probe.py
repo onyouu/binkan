@@ -4,7 +4,7 @@
        python -m scripts.probe --dry-run  # 호출 없이 계획만 출력
 옵션:  --category KEY --brand-category KEY --region-id ID
 
-`/api/v2` 색인과 `/api/v2/openapi.json`은 키 없이 공개되어 있어 docs/api-ref/에 받아 두었다
+`/api/v2` 색인과 `/api/v2/openapi.json`은 키 없이 공개되어 있어 data/ref/에 받아 두었다
 (쿼터 사용 없음). 필드명은 그 문서(v2.11.2) 기준이다.
 응답 원본은 data/raw/에, 요약은 data/probe_summary.json에 저장된다(둘 다 gitignore).
 """
