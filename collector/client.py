@@ -109,6 +109,8 @@ class GenRankClient:
         self._now = now
         self.store = UsageStore(settings.db_path)
         self.guard = BudgetGuard(self.store, settings.daily_limit, settings.monthly_limit, now=now)
+        self._clock = clock
+        self.bucket_rate = settings.per_minute
         self.bucket = TokenBucket(settings.per_minute, clock=clock, sleep=sleep)
         self.cache = EtagCache(self.store._conn)
         headers = {"Accept": "application/json", "User-Agent": "binkan-collector/0.1"}
@@ -194,6 +196,15 @@ class GenRankClient:
             body = self._parse(resp)
             raw_path = self._save_raw(path, p, resp, body)
 
+            self._adapt_rate(resp)
+
+            if resp.status_code == 503:
+                attempt += 1
+                if attempt > self.settings.max_retries_429:
+                    raise ApiError(503, path, _error_code(body), "503 재시도 횟수 초과")
+                self._sleep(self._retry_after(resp))
+                continue
+
             if resp.status_code == 429:
                 code = _error_code(body)
                 if code == "QUOTA_EXCEEDED":
@@ -216,6 +227,18 @@ class GenRankClient:
                 self.cache.put(key, etag, raw_path, self._now().isoformat())
             return ApiResponse(path, p, resp.status_code, body,
                                _kept_headers(resp.headers), raw_path, False)
+
+    def _adapt_rate(self, resp: httpx.Response) -> None:
+        """서버가 알려준 분당 한도(X-RateLimit-Limit)가 설정보다 낮으면 그 아래로 낮춘다."""
+        lim = resp.headers.get("x-ratelimit-limit")
+        if not lim or not lim.isdigit():
+            return
+        safe = max(1, int(lim) - 2) if int(lim) > 3 else 1
+        if safe < self.bucket_rate:
+            log.warning("서버 분당 한도 %s건 → 수집기 속도를 분당 %d건으로 낮춤", lim, safe)
+            self.bucket_rate = safe
+            self.bucket = TokenBucket(safe, clock=self._clock, sleep=self._sleep)
+            self.bucket.drain()
 
     def _retry_after(self, resp: httpx.Response) -> float:
         ra = resp.headers.get("retry-after")

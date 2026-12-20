@@ -290,3 +290,36 @@ def test_raw_saved_and_key_never_written_or_logged(tmp_path, caplog):
 def test_missing_key_refuses_to_start(tmp_path):
     with pytest.raises(RuntimeError, match="GENRANK_API_KEY"):
         GenRankClient(Settings(api_key="", data_dir=tmp_path))
+
+
+def test_rate_adapts_to_server_limit_header(tmp_path):
+    def handler(req):
+        return httpx.Response(200, json={}, headers={"X-RateLimit-Limit": "10"})
+
+    c, _ = make_client(tmp_path, handler)
+    c.get("/models")
+    assert c.bucket_rate == 8
+
+
+def test_503_retry_is_bounded(tmp_path):
+    sent = []
+
+    def handler(req):
+        sent.append(req)
+        return httpx.Response(503, json={"error": "x", "code": "UNAVAILABLE"}, headers={"Retry-After": "2"})
+
+    c, _ = make_client(tmp_path, handler, max_retries_429=2)
+    with pytest.raises(Exception):
+        c.get("/models")
+    assert len(sent) == 3
+
+
+def test_documented_429_body_shape(tmp_path):
+    def handler(req):
+        return httpx.Response(429, json={"error": "quota", "code": "QUOTA_EXCEEDED",
+                                         "retry_after_seconds": 3600}, headers={"Retry-After": "3600"})
+
+    c, ft = make_client(tmp_path, handler)
+    with pytest.raises(QuotaExceeded):
+        c.get("/models")
+    assert ft.slept == []
