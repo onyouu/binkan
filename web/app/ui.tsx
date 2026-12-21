@@ -176,9 +176,12 @@ export function QuestionCard({
 
           {q.sourceTypes.length > 0 && <SourceBar types={q.sourceTypes} />}
 
-          <p className="todo">
-            <Icon name="info" size={16} /> {q.todo}
-          </p>
+          <dl className="advice">
+            <dt>왜</dt>
+            <dd>{q.why}</dd>
+            <dt>할 일</dt>
+            <dd>{q.todo}</dd>
+          </dl>
         </div>
       </details>
     </article>

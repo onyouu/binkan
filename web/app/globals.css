@@ -195,8 +195,9 @@ h3 { font-size: 16px; margin: 0 0 10px; }
 .agree-chip small { font-weight: 400; opacity: .8; }
 .agreed .none { font-size: 13px; color: var(--muted); }
 
-.todo { display: flex; gap: 8px; align-items: center; padding: 10px 14px; border-radius: 12px; background: var(--cream-bg); color: var(--cream-fg); margin: 14px 0 0; font-size: 14px; }
-.todo svg { flex: none; }
+.advice { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; padding: 12px 16px; border-radius: 12px; background: var(--cream-bg); color: var(--cream-fg); margin: 14px 0 0; font-size: 14px; }
+.advice dt { font-weight: 800; }
+.advice dd { margin: 0; }
 
 .surfaces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .surface { border-radius: 14px; padding: 12px 14px; }

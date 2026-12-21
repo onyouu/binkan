@@ -13,5 +13,7 @@ describe("josa", () => {
   it("따옴표 안 낱말도 본다", () => {
     expect(josa('"맛집"', "이")).toBe('"맛집"이');
     expect(josa('"카페"', "을")).toBe('"카페"를');
+    expect(josa("포털(22%)", "을")).toBe("포털(22%)을");
+    expect(josa("쇼핑(35%)", "을")).toBe("쇼핑(35%)을");
   });
 });

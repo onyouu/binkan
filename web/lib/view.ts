@@ -41,6 +41,7 @@ export interface QuestionView {
   sourceTypes: { type: string; label: string; count: number }[];
   publicShare: number | null;
   todo: string;
+  why: string;
   brandShaky: boolean | null;
 }
 
@@ -80,13 +81,37 @@ export interface Diagnosis {
 
 export const typeLabel = (t: string) => SOURCE_TYPE_KO[t] ?? t;
 
+/** 할 일로 꼽을 만큼 쓰인 출처 유형의 최소 비율 */
+export const TODO_MIN_SHARE = 0.2;
+
 export function todoLine(types: { type: string; label: string; count: number }[], s: SourceWeakness | null): string {
   if (!s) return "답변이 모자라 아직 판단하기 어려워요.";
-  const useful = types.filter((t) => t.type !== "other").slice(0, 2);
-  if (s.noCitationRate >= 0.5 || useful.length === 0) {
-    return "근거 출처가 거의 없어요. 공식 웹사이트에 정확한 공식 정보를 올려 두세요.";
+  if (s.noCitationRate >= 0.5) return "근거 출처가 거의 없어요. 공식 웹사이트에 정확한 공식 정보를 올려 두세요.";
+  const total = types.reduce((a, t) => a + t.count, 0);
+  const main = types
+    .filter((t) => t.type !== "other" && total > 0 && t.count / total >= TODO_MIN_SHARE)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 2);
+  if (!main.length) return "AI는 주로 개별 웹사이트를 근거로 써요. 공식 웹사이트의 정보를 정확하게 갖춰 두세요.";
+  const named = main.map((t) => `${t.label}(${Math.round((t.count / total) * 100)}%)`).join(", ");
+  return `AI는 주로 ${josa(named, "을")} 봐요. 그곳의 공식 정보가 정확한지 확인하세요.`;
+}
+
+/** 빈칸 점수가 왜 그렇게 나왔는지 한 줄로. */
+export function whyLine(d: Disagreement | null, s: SourceWeakness | null): string {
+  const out: string[] = [];
+  if (d) {
+    if (d.consensus === 0) out.push("AI 절반 이상이 함께 꼽은 곳이 없어요");
+    else if (d.Dprime >= 0.6) out.push(`AI 절반 이상이 함께 꼽은 곳이 ${d.consensus}곳뿐이에요`);
   }
-  return `AI는 주로 ${josa(useful.map((t) => t.label).join("·"), "을")} 봐요. 그곳의 공식 정보가 정확한지 확인하세요.`;
+  if (s) {
+    if (s.noCitationRate >= 0.3) out.push(`답변의 ${Math.round(s.noCitationRate * 100)}%에 인용이 없어요`);
+    else if ((s.hhi ?? 0) >= 0.25) out.push("인용이 몇 사이트에 몰려 있어요");
+    else if (s.domains < 10) out.push(`인용된 사이트가 ${s.domains}곳뿐이에요`);
+  }
+  if (!d && !s) return "답변이 모자라 판단하기 어려워요.";
+  if (!out.length) return "AI들이 비슷한 곳을 꼽고, 근거 출처도 고른 편이에요.";
+  return out.join(". ") + ".";
 }
 
 export function buildView(r: QuestionResults, meta: QuestionListItem | undefined, brandId: string | null): QuestionView {
@@ -154,6 +179,7 @@ export function buildView(r: QuestionResults, meta: QuestionListItem | undefined
     sourceTypes,
     publicShare,
     todo: todoLine(sourceTypes, s),
+    why: whyLine(d, s),
     brandShaky,
   };
 }

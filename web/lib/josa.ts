@@ -2,7 +2,8 @@
 const PAIRS = { 은: ["은", "는"], 이: ["이", "가"], 을: ["을", "를"], 과: ["과", "와"] } as const;
 
 function hasFinal(word: string): boolean {
-  const ch = word.trim().replace(/["'”’)\]]+$/, "").slice(-1);
+  // 끝에 붙은 괄호 설명은 건너뛰고 그 앞 낱말을 본다: "포털(22%)" → "포털"
+  const ch = word.trim().replace(/\([^()]*\)$/, "").replace(/["'”’)\]]+$/, "").slice(-1);
   const code = ch.charCodeAt(0);
   if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 !== 0;
   if (/[013678]/.test(ch)) return true; // 영, 일, 삼, 육, 칠, 팔

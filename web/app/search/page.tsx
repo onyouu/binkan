@@ -16,9 +16,27 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return { title: q ? `${q} 진단 · 빈칸` : "진단 · 빈칸" };
 }
 
+function summary(d: Diagnosis) {
+  const hi = (qs: Diagnosis["questions"]) => qs.filter((q) => level(q.blank) === "높음").length;
+  const local = d.questions.filter((q) => q.regional);
+  const national = d.questions.filter((q) => !q.regional);
+  if (local.length && national.length) {
+    return (
+      <>
+        {d.region?.name} 질문 {local.length}개 · 전국 공통 질문 {national.length}개 · 빈칸 높음 지역 <b>{hi(local)}</b>개, 전국{" "}
+        <b>{hi(national)}</b>개
+      </>
+    );
+  }
+  return (
+    <>
+      질문 {d.questions.length}개 · 빈칸 높음 <b>{hi(d.questions)}</b>개
+    </>
+  );
+}
+
 function Lead({ d }: { d: Diagnosis }) {
   const where = [d.region?.name, d.category?.name, d.brand?.name].filter(Boolean).join(" · ");
-  const hi = d.questions.filter((q) => level(q.blank) === "높음").length;
   return (
     <section className="lens-head">
       <p className="eyebrow">
@@ -26,11 +44,7 @@ function Lead({ d }: { d: Diagnosis }) {
         {where && ` · ${where}`}
       </p>
       <h1>{d.query}</h1>
-      {d.questions.length > 0 && (
-        <p className="lead">
-          질문 {d.questions.length}개 · 빈칸 높음 <b>{hi}</b>개
-        </p>
-      )}
+      {d.questions.length > 0 && <p className="lead">{summary(d)}</p>}
     </section>
   );
 }
@@ -61,7 +75,7 @@ function BrandPanel({ d }: { d: Diagnosis }) {
           <ul className="plain">
             {shaky.map((q) => (
               <li key={q.slug}>
-                <a href={`#${q.slug}`}>{q.text}</a>
+                <a href={`/search?q=${encodeURIComponent(d.query)}&open=${q.slug}#${q.slug}`}>{q.text}</a>
                 <span className="dots" aria-label="AI별 4주 언급">
                   {q.surfaces.map((s) => {
                     const m = s.brand?.mentions ?? 0;
