@@ -71,6 +71,12 @@ export const api = {
       `/categories/${encodeURIComponent(key)}/rankings`,
       { limit },
     ),
+  /** AI(표면)별 4주 언급 수. pin으로 순위 밖 이름도 한 줄 넣는다. */
+  matrix: (key: string, pin?: string | null) =>
+    get<{
+      surfaces: { model_id: string; name: string; role?: string | null }[];
+      rows: { id: string; name: string; rank: number | null; pinned?: boolean; cells: { model_id: string; trials: number; mentions: number }[] }[];
+    }>(`/categories/${encodeURIComponent(key)}/matrix`, { limit: 5, pin: pin ?? undefined }),
   entityOverview: (id: string) => get<EntityOverview>(`/entities/${encodeURIComponent(id)}/overview`),
   topCategories: () =>
     get<{ categories: Category[] }>("/categories", { limit: 1000 }).then((b) => b.categories.filter((c) => c.level === 1)),

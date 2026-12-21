@@ -9,7 +9,7 @@ import { DiagnosisBody } from "../diagnosis";
 import { CompanyView, KeywordView } from "../lens";
 import { Chips, Footer, Header, Icon } from "../ui";
 
-type Props = { searchParams: Promise<{ q?: string; cat?: string; hl?: string; open?: string }> };
+type Props = { searchParams: Promise<{ q?: string; cat?: string; hl?: string; hlid?: string; add?: string; open?: string }> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { q } = await searchParams;
@@ -19,21 +19,26 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 const ALL = [...COMPANY_EXAMPLES, ...KEYWORD_EXAMPLES];
 
 export default async function SearchPage({ searchParams }: Props) {
-  const { q = "", cat, hl, open } = await searchParams;
+  const { q = "", cat, hl, hlid, add = "", open } = await searchParams;
+  const adds = add
+    .split(/[,，]/)
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .slice(0, 3);
   let lens: Lens | null = null;
   let d: Diagnosis | null = null;
   let err: string | null = null;
   let saved: string | null = null;
   if (cat || q.trim()) {
     try {
-      if (cat) lens = await exploreCategory(cat, hl ?? null);
+      if (cat) lens = await exploreCategory(cat, hl ? { name: hl, id: hlid ?? null } : null);
       else {
-        lens = await explore(q);
+        lens = await explore(q, adds);
         if (!lens) d = await diagnose(q);
       }
     } catch (e) {
       err = errorMessage(e);
-      lens = cat ? null : savedLens(q);
+      lens = cat || adds.length ? null : savedLens(q);
       d = lens || cat ? null : savedDiagnosis(q);
       saved = lens?.savedAt ?? d?.savedAt ?? null;
     }

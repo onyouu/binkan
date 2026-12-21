@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keywordBoard, keywordRow, movers, nameSpread, pickMembers, tagOf, type HistoryCategory } from "./lens";
+import { matrixInsight, toMatrix, keywordBoard, keywordRow, movers, nameSpread, pickMembers, tagOf, type HistoryCategory } from "./lens";
 import type { EntityHit } from "./types";
 
 const hit = (id: string, name: string, cats = 1, type: string | null = "brand"): EntityHit & { type: string | null } => ({
@@ -130,5 +130,29 @@ describe("movers", () => {
       { name: "나", branch: "커피", from: 11, to: 6 },
       { name: "다", branch: "커피", from: 3, to: 4 },
     ]);
+  });
+});
+
+describe("toMatrix / matrixInsight", () => {
+  const raw = {
+    surfaces: [
+      { model_id: "a", name: "가" },
+      { model_id: "b", name: "나" },
+      { model_id: "old", name: "은퇴" },
+    ],
+    rows: [
+      { name: "일등", rank: 1, cells: [{ model_id: "a", trials: 4, mentions: 4 }, { model_id: "b", trials: 4, mentions: 0 }, { model_id: "old", trials: 0, mentions: 0 }] },
+      { name: "우리", rank: null, pinned: true, cells: [{ model_id: "a", trials: 4, mentions: 1 }, { model_id: "b", trials: 4, mentions: 3 }] },
+    ],
+  };
+  it("측정 없는 표면은 빼고 비율로 바꾼다", () => {
+    const m = toMatrix(raw);
+    expect(m.surfaces.map((s) => s.id)).toEqual(["a", "b"]);
+    expect(m.rows[1]).toEqual({ name: "우리", rank: null, pinned: true, share: [0.25, 0.75] });
+  });
+  it("고른 이름을 꼽은 AI와 빼먹은 AI", () => {
+    const m = toMatrix(raw);
+    expect(matrixInsight(m, "우리")).toEqual({ name: "우리", picked: ["나"], missed: ["가"] });
+    expect(matrixInsight(m, null)).toEqual({ name: "일등", picked: ["가"], missed: ["나"] });
   });
 });

@@ -11,6 +11,7 @@ import {
   movers,
   nameSpread,
   pickMembers,
+  toMatrix,
   type Branch,
   type CompanyLens,
   type GridCell,
@@ -35,7 +36,7 @@ const NATIONAL_PER_BRANCH = 2;
 const MAX_GRID_CELLS = 8;
 
 /** 검색어 하나를 기업 또는 키워드 화면으로. 지역만 넣었거나 아무것도 못 찾으면 null(질문 진단으로 넘긴다). */
-export async function explore(raw: string): Promise<Lens | null> {
+export async function explore(raw: string, add: string[] = []): Promise<Lens | null> {
   const query = raw.trim().replace(/\s+/g, " ").slice(0, 60);
   if (!query) return null;
   const regions = await api.regions();
@@ -54,17 +55,31 @@ export async function explore(raw: string): Promise<Lens | null> {
   // "카페", "치과"처럼 같은 이름의 대상이 있어도 장소·서비스 같은 일반 명사면 키워드로 본다
   if (strong && (strong.match?.kind === "exact" || !exactBrand)) return keywordLens(query, topic, usable, null, regions, null);
   if (members.length) {
-    const lens = await companyLens(query, topic, hits, members);
+    const lens = await companyLens(query, topic, hits, members, add);
     if (lens.keywords.length) return lens;
   }
   return usable.length ? keywordLens(query, topic, usable, null, regions, null) : null;
 }
 
 /** 기업 화면에서 키워드를 누르면 그 카테고리 하나로 키워드 화면을 만든다. */
-export async function exploreCategory(key: string, highlight: string | null): Promise<KeywordLens> {
+export async function exploreCategory(key: string, highlight: Highlight | null): Promise<KeywordLens> {
   const [cat, regions] = await Promise.all([api.category(key), api.regions()]);
   return keywordLens(cat.name_ko, cat.name_ko, [cat], null, regions, highlight);
 }
+
+/** 기업 화면에서 넘어온 브랜드(이름과 id). 순위와 AI별 언급 표에 한 줄로 넣는다. */
+export interface Highlight {
+  name: string;
+  id: string | null;
+}
+
+/** 이름 하나로 묶음에 넣을 브랜드를 찾는다(정확히 같은 이름 우선). 검색 1건. */
+async function findBrand(name: string): Promise<EntityHit | null> {
+  const hits = await api.searchEntities(name).catch(() => []);
+  return pickMembers(name, hits, 1)[0] ?? null;
+}
+
+const MAX_ADD = 3;
 
 function usableBranches(cats: Category[]): Category[] {
   const ok = cats.filter(
@@ -74,8 +89,16 @@ function usableBranches(cats: Category[]): Category[] {
   return [...ok].sort((a, b) => rank(a) - rank(b) || (b.match?.score ?? 0) - (a.match?.score ?? 0)).slice(0, MAX_BRANCHES);
 }
 
-async function companyLens(query: string, topic: string, hits: EntityHit[], picked: EntityHit[]): Promise<CompanyLens> {
-  const members = [...picked];
+async function companyLens(
+  query: string,
+  topic: string,
+  hits: EntityHit[],
+  picked: EntityHit[],
+  add: string[],
+): Promise<CompanyLens> {
+  // 이름이 달라 자동으로 묶이지 않는 브랜드(예: CJ의 올리브영)는 사용자가 더한다
+  const extra = (await Promise.all(add.slice(0, MAX_ADD).map(findBrand))).filter((h): h is EntityHit => h !== null);
+  const members = [...picked.slice(0, MAX_MEMBERS - extra.length), ...extra.filter((e) => !picked.some((p) => p.id === e.id))];
   const overviews = new Map<string, EntityOverview>();
   await Promise.all(
     members.slice(0, MAX_OVERVIEWS).map(async (m) => {
@@ -156,6 +179,7 @@ async function companyLens(query: string, topic: string, hits: EntityHit[], pick
     members: memberRows,
     keywords: keywordBoard(rows),
     names: nameSpread(topic, hits),
+    added: extra.map((e) => e.name),
     rivals: [...rivals.values()]
       .sort((a, b) => b.with - a.with || b.answers - a.answers)
       .slice(0, 6)
@@ -185,9 +209,14 @@ async function keywordLens(
   cats: Category[],
   region: Region | null,
   regions: Region[],
-  highlight: string | null,
+  highlight: Highlight | null,
 ): Promise<KeywordLens> {
   const ranks = await Promise.all(cats.map((c) => api.rankings(c.key, highlight ? 50 : 20).catch(() => null)));
+  // AI별 언급 표는 첫 갈래 하나만(요청 1건)
+  const matrix = await api
+    .matrix(cats[0].key, highlight?.id)
+    .then(toMatrix)
+    .catch(() => null);
   const lists = await Promise.all(cats.map((c) => api.categoryQuestions(c.key).catch(() => [])));
   const nationalSlugs = lists.map((l) =>
     l
@@ -235,7 +264,9 @@ async function keywordLens(
     const nv = nationalSlugs[i].map((s) => views.get(s)).filter((v) => v !== undefined);
     const { avg, max } = avgMax(nv.map((v) => v.blank));
     const worst = [...nv].sort((a, b) => (b.blank ?? -1) - (a.blank ?? -1))[0];
-    const hl = highlight ? (rk?.rankings.find((r) => norm(r.name) === norm(highlight)) ?? null) : null;
+    const hl = highlight
+      ? (rk?.rankings.find((r) => r.id === highlight.id || norm(r.name) === norm(highlight.name)) ?? null)
+      : null;
     return {
       key: c.key,
       name: c.name_ko,
@@ -245,7 +276,10 @@ async function keywordLens(
       questions: c.questions,
       regional: c.regional_questions,
       top: (rk?.rankings ?? []).slice(0, 5).map((r) => ({ name: r.name, rank: r.rank, prev: r.previous_rank })),
-      highlight: highlight ? { name: highlight, rank: hl?.rank ?? null } : null,
+      highlight: highlight
+        ? { name: highlight.name, rank: hl?.rank ?? (i === 0 ? (matrix?.rows.find((r) => r.pinned)?.rank ?? null) : null) }
+        : null,
+      matrix: i === 0 ? matrix : null,
       national: { n: nv.length, avg, max, worst: worst?.text ?? null },
     };
   });

@@ -58,6 +58,8 @@ export interface CompanyLens {
   members: Member[];
   keywords: KeywordRow[];
   names: NameSpread;
+  /** 사용자가 직접 더한 브랜드 이름 */
+  added?: string[];
   rivals: { name: string; with: number }[];
   sources: { domain: string; type: string; answers: number }[];
   savedAt?: string | null;
@@ -73,8 +75,15 @@ export interface Branch {
   regional: number;
   top: { name: string; rank: number; prev: number | null }[];
   highlight: { name: string; rank: number | null } | null;
+  /** AI별 4주 언급(상위 5개 + 고른 이름) */
+  matrix?: Matrix | null;
   /** 전국 질문 몇 개의 빈칸 점수 */
   national: { n: number; avg: number | null; max: number | null; worst: string | null };
+}
+
+export interface Matrix {
+  surfaces: { id: string; name: string }[];
+  rows: { name: string; rank: number | null; pinned: boolean; share: (number | null)[] }[];
 }
 
 export type GridCell =
@@ -265,3 +274,41 @@ export function avgMax(xs: (number | null)[]): { avg: number | null; max: number
 }
 
 export const levelOf = level;
+
+/** 4주 동안 이 비율 이상 꼽았으면 "꼽음"으로 본다 */
+export const PICK_SHARE = 0.5;
+
+interface RawMatrix {
+  surfaces: { model_id: string; name: string }[];
+  rows: { name: string; rank: number | null; pinned?: boolean; cells: { model_id: string; trials: number; mentions: number }[] }[];
+}
+
+/** 표면별 언급 비율로 바꾼다. 어느 줄에도 측정이 없는 표면(은퇴 등)은 뺀다. */
+export function toMatrix(m: RawMatrix): Matrix {
+  const live = m.surfaces.filter((s) => m.rows.some((r) => (r.cells.find((c) => c.model_id === s.model_id)?.trials ?? 0) > 0));
+  return {
+    surfaces: live.map((s) => ({ id: s.model_id, name: s.name })),
+    rows: m.rows.map((r) => ({
+      name: r.name,
+      rank: r.rank,
+      pinned: !!r.pinned,
+      share: live.map((s) => {
+        const c = r.cells.find((x) => x.model_id === s.model_id);
+        return c && c.trials > 0 ? c.mentions / c.trials : null;
+      }),
+    })),
+  };
+}
+
+/** 한 줄 요약: 고른 이름(없으면 1위)을 꼽은 AI와 빼먹은 AI */
+export function matrixInsight(m: Matrix, focus: string | null): { name: string; picked: string[]; missed: string[] } | null {
+  const row = (focus ? m.rows.find((r) => r.pinned || r.name === focus) : null) ?? m.rows[0];
+  if (!row) return null;
+  const picked: string[] = [];
+  const missed: string[] = [];
+  row.share.forEach((v, i) => {
+    if (v === null) return;
+    (v >= PICK_SHARE ? picked : missed).push(m.surfaces[i].name);
+  });
+  return { name: row.name, picked, missed };
+}

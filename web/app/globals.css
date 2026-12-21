@@ -389,3 +389,13 @@ h2.sec small { font-size: 12.5px; color: var(--muted); font-weight: 400; }
 .mini-branch { padding: 9px 0; border-bottom: 1px solid var(--line); }
 .mini-branch:last-of-type { border-bottom: 0; }
 .map-card.single { margin-top: 18px; }
+.chip.added { border-color: var(--purple-ac); background: var(--purple-bg); color: var(--purple-fg); }
+.addform { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 13px; }
+.addform label { color: var(--muted); font-weight: 700; }
+.addform input { flex: 1; min-width: 180px; border: 1.5px solid var(--input); border-radius: 999px; padding: 7px 14px; font: inherit; }
+.addform input:focus { outline: none; border-color: var(--focus); }
+.addform button { border: 0; border-radius: 999px; padding: 8px 16px; background: var(--btn); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.matrixcard { margin-top: 18px; }
+.matrixcard h2 small { font-size: 12.5px; color: var(--muted); font-weight: 400; }
+.insight { margin: -4px 0 10px; font-size: 14px; }
+.kgrid.matrix tbody th { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
