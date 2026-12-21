@@ -5,7 +5,7 @@ import { savedAll } from "@/lib/snapshot";
 import type { QuestionView } from "@/lib/view";
 import type { Region } from "@/lib/types";
 import { KoreaMap } from "./map";
-import { Badge, Chips, Footer, Icon, Method, pct, SearchForm } from "./ui";
+import { Badge, Chips, Footer, Icon, Method, pct, Quadrant, SearchForm } from "./ui";
 
 // 첫 화면은 정적으로 만들고 12시간마다 다시 만든다. 지역 현황과 주제 목록, 기준 주차에 API 요청 3건.
 export const revalidate = 43200;
@@ -20,13 +20,13 @@ function sidoCounts(regions: Region[]): Record<string, number> {
   return out;
 }
 
-function topBlanks(): { q: QuestionView; from: string }[] {
+/** 예시 검색 저장본의 질문(중복 제거). 전체 질문이 아니라 이 표본에서만 고른다. */
+function samples(): { q: QuestionView; from: string }[] {
   const seen = new Set<string>();
   return savedAll()
     .flatMap((d) => d.questions.map((q) => ({ q, from: d.query })))
     .sort((a, b) => (b.q.blank ?? -1) - (a.q.blank ?? -1))
-    .filter(({ q }) => (seen.has(q.slug) ? false : (seen.add(q.slug), true)))
-    .slice(0, 6);
+    .filter(({ q }) => (seen.has(q.slug) ? false : (seen.add(q.slug), true)));
 }
 
 export default async function Home() {
@@ -36,7 +36,12 @@ export default async function Home() {
     api.latestWeek().catch(() => null),
   ]);
   const counts = sidoCounts(regions);
-  const top = topBlanks();
+  const all = samples();
+  const top = all.slice(0, 6);
+  const href = (from: string, slug: string) => `/search?q=${encodeURIComponent(from)}&open=${slug}#${slug}`;
+  const points = all
+    .filter(({ q }) => q.d && q.s)
+    .map(({ q, from }) => ({ slug: q.slug, text: q.text, x: q.s!.S, y: q.d!.Dprime, blank: q.blank, href: href(from, q.slug) }));
 
   return (
     <main className="wrap">
@@ -54,18 +59,19 @@ export default async function Home() {
       </section>
 
       <section className="duo">
-        <div className="card">
+        <div className="card map-card">
           <h2>지역</h2>
           <KoreaMap values={counts} />
-          <p className="hint">색이 진할수록 측정하는 주제가 많아요. 지역을 누르면 진단해요.</p>
+          <p className="hint">색이 진할수록 GenRank가 측정하는 지역 주제가 많아요. 빈칸 점수가 아니라 측정 범위예요. 지역을 누르면 진단해요.</p>
         </div>
 
-        <div className="card">
-          <h2>지금 가장 큰 빈칸</h2>
+        <div className="card rank-card">
+          <h2>예시 진단에서 찾은 빈칸</h2>
+          <p className="hint top">예시 검색 {EXAMPLES.length}개에서 살펴본 질문 {all.length}개 가운데 빈칸 점수가 높은 순이에요.</p>
           <ol className="ranklist">
             {top.map(({ q, from }) => (
               <li key={q.slug}>
-                <Link href={`/search?q=${encodeURIComponent(from)}&open=${q.slug}#${q.slug}`}>
+                <Link href={href(from, q.slug)}>
                   <Badge blank={q.blank} />
                   <span className="rtext">{q.text}</span>
                   <b className="rscore">{pct(q.blank)}</b>
@@ -88,6 +94,15 @@ export default async function Home() {
           )}
         </div>
       </section>
+
+      {points.length > 1 && (
+        <section className="card quad-card">
+          <h2>
+            정보 공백 4분면 <small>예시 질문 {points.length}개</small>
+          </h2>
+          <Quadrant points={points} />
+        </section>
+      )}
 
       <Method />
       <Footer week={week} />

@@ -104,6 +104,39 @@ h3 { font-size: 16px; margin: 0 0 10px; }
 .rtext { font-weight: 700; color: var(--title); font-size: 14.5px; }
 .rscore { color: var(--pink-fg); font-size: 15px; }
 
+.hint.top { margin: -8px 0 10px; }
+.card h2 small, .quad-wrap h2 small { font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 6px; letter-spacing: 0; }
+.quad-card { margin-top: 20px; }
+
+/* 4분면 */
+.quad { margin: 0; }
+.quad svg { display: block; width: 100%; max-width: 620px; height: auto; margin: 0 auto; }
+.quad-axisline { stroke: var(--input); stroke-width: 1.2; }
+.quad-hot { fill: var(--pink-bg); stroke: var(--pink-ac); stroke-dasharray: 5 4; stroke-width: 1.2; }
+.quad-line { stroke: var(--line); stroke-width: 1.5; }
+.quad-label { font-size: 12px; fill: var(--muted); font-weight: 700; }
+.quad-label.hot { fill: var(--pink-fg); font-weight: 800; }
+.quad-axis { font-size: 11px; fill: var(--hint); }
+.quad-dot { fill: var(--purple-ac); fill-opacity: .55; stroke: #fff; stroke-width: 1.5; transition: fill-opacity .15s; }
+.quad-dot.hi { fill: var(--pink-ac); fill-opacity: .8; }
+.quad a:hover .quad-dot, .quad a:focus-visible .quad-dot { fill-opacity: 1; stroke: var(--title); }
+.quad figcaption { font-size: 12.5px; color: var(--muted); text-align: center; margin-top: 6px; }
+
+/* 계산 근거, 점검 목록 */
+.basis { margin: -4px 0 12px; font-size: 13px; }
+.basis summary { cursor: pointer; color: var(--purple-fg); font-weight: 700; width: max-content; }
+.basis-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+.basis dl { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--warm); }
+.basis dt { font-weight: 800; color: var(--title); margin-bottom: 4px; }
+.basis dd { margin: 0; color: var(--ink); }
+.basis dd.note { color: var(--muted); margin-top: 6px; font-size: 12px; }
+.checks { margin-top: 12px; }
+.checks .label { font-size: 13px; font-weight: 800; color: var(--title); }
+.checks ul { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 6px; }
+.checks li { display: grid; grid-template-columns: minmax(140px, auto) auto 1fr; gap: 10px; align-items: baseline; font-size: 13.5px; padding: 8px 12px; border: 1px dashed var(--input); border-radius: 12px; }
+.checks li small { color: var(--muted); white-space: nowrap; }
+.checks li span { color: var(--ink); }
+
 /* 지도 */
 .kmap { display: block; width: 100%; max-width: 380px; height: auto; margin: 0 auto; }
 .kmap.small { max-width: 150px; margin: 0; }
@@ -150,6 +183,7 @@ h3 { font-size: 16px; margin: 0 0 10px; }
 .stat { border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; }
 .stat span { font-size: 13px; }
 .stat b { font-size: 28px; letter-spacing: -0.03em; }
+.stat small { font-size: 11.5px; opacity: .75; }
 .region-lens { display: flex; gap: 24px; align-items: center; margin: 18px 0; }
 .region-lens .stats { flex: 1; margin: 0; }
 .children .kmap.small { margin-bottom: 8px; }
@@ -250,7 +284,10 @@ h3 { font-size: 16px; margin: 0 0 10px; }
   .hero h1 { font-size: 30px; }
   .search button { padding: 0 16px; }
   .search.compact { min-width: 0; width: 100%; }
-  .panels, .duo { grid-template-columns: 1fr; }
+  .panels, .duo, .basis-grid { grid-template-columns: 1fr; }
+  .rank-card { order: -1; }
+  .surface li { white-space: normal; }
+  .checks li { grid-template-columns: 1fr; gap: 2px; }
   .surfaces { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .region-lens { flex-direction: column; align-items: stretch; }

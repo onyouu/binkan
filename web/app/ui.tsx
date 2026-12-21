@@ -139,6 +139,8 @@ export function QuestionCard({
             <Bar label="빈칸" value={q.blank} tone="pink" />
           </div>
 
+          <Basis q={q} />
+
           <p className="agreed">
             <span className="label">함께 꼽은 곳</span>
             {q.agreed.length ? (
@@ -161,7 +163,7 @@ export function QuestionCard({
                 </h4>
                 {s.top.length ? (
                   <ol>
-                    {s.top.slice(0, 3).map((t) => (
+                    {s.top.map((t) => (
                       <li key={t.id} className={t.agreed ? "agreed-item" : undefined}>
                         {t.name}
                       </li>
@@ -182,9 +184,127 @@ export function QuestionCard({
             <dt>할 일</dt>
             <dd>{q.todo}</dd>
           </dl>
+
+          {q.checklist?.length > 0 && (
+            <div className="checks">
+              <span className="label">점검할 곳</span>
+              <ul>
+                {q.checklist.map((c) => (
+                  <li key={c.domain}>
+                    <a href={`https://${c.domain}`} rel="nofollow noopener" target="_blank">
+                      {c.domain}
+                    </a>
+                    <small>
+                      {c.label} · AI {c.ais}곳
+                    </small>
+                    <span>{c.check}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </details>
     </article>
+  );
+}
+
+/** 점수 밑의 계산 근거. 펼쳐야 보인다. */
+function Basis({ q }: { q: QuestionView }) {
+  const d = q.d;
+  const s = q.s;
+  if (!d && !s) return null;
+  const pairs = d ? (d.surfaces * (d.surfaces - 1)) / 2 : 0;
+  const none = s ? Math.round(s.noCitationRate * s.answers) : 0;
+  return (
+    <details className="basis">
+      <summary>계산 근거</summary>
+      <div className="basis-grid">
+        {d && (
+          <dl>
+            <dt>엇갈림 {pct(d.Dprime)}</dt>
+            <dd>
+              AI {d.surfaces}곳, 두 곳씩 {pairs}쌍 비교
+            </dd>
+            <dd>
+              실제 겹침 {d.agreement.toFixed(2)} · 무작위라면 {d.chance.toFixed(2)} (후보 {d.pool}곳)
+            </dd>
+            <dd>
+              우연 보정 일치도 κ {d.kappa.toFixed(2)} → 불일치 {pct(d.chanceSplit)}
+            </dd>
+            <dd>절반 이상이 함께 꼽은 곳 {d.consensus}곳 (3곳이면 합의 충분)</dd>
+          </dl>
+        )}
+        {s && (
+          <dl>
+            <dt>출처 빈약 {pct(s.S)}</dt>
+            <dd>
+              출처 없이 답한 AI {none}/{s.answers}곳
+            </dd>
+            <dd>인용된 서로 다른 사이트 {s.domains}곳 (20곳 기준)</dd>
+            <dd>한 사이트 쏠림(HHI) {s.hhi === null ? "–" : s.hhi.toFixed(2)}</dd>
+            <dd className="note">출처의 양과 다양성을 보는 값이에요. 출처가 정확한지는 따로 판단하지 않아요.</dd>
+          </dl>
+        )}
+      </div>
+    </details>
+  );
+}
+
+/** 정보 공백 4분면. x = 출처 빈약, y = 엇갈림. 분홍 영역은 빈칸 점수(x × y)가 '높음' 기준 이상인 곳이다. */
+export const QUAD_X = BLANK_HIGH; // 엇갈림이 최대일 때 빈칸이 높아지는 출처 빈약 값
+export const QUAD_Y = 0.5;
+
+export function Quadrant({
+  points,
+}: {
+  points: { slug: string; text: string; x: number; y: number; blank: number | null; href: string }[];
+}) {
+  const W = 560;
+  const H = 320;
+  const L = 30;
+  const B = 30;
+  const T = 14;
+  const R = 14;
+  const xmax = Math.max(0.6, ...points.map((p) => p.x)) * 1.05;
+  const ymax = 1.06;
+  const sx = (x: number) => L + (x / xmax) * (W - L - R);
+  const sy = (y: number) => H - B - (y / ymax) * (H - B - T);
+  // 빈칸 = x × y ≥ BLANK_HIGH 인 영역의 경계(쌍곡선)
+  const curve: string[] = [];
+  for (let i = 0; i <= 40; i++) {
+    const x = BLANK_HIGH / ymax + ((xmax - BLANK_HIGH / ymax) * i) / 40;
+    curve.push(`${sx(x).toFixed(1)},${sy(Math.min(ymax, BLANK_HIGH / x)).toFixed(1)}`);
+  }
+  const hot = `M${curve.join("L")}L${sx(xmax).toFixed(1)},${sy(ymax).toFixed(1)}Z`;
+  return (
+    <figure className="quad">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="질문별 엇갈림과 출처 빈약 분포">
+        <path d={hot} className="quad-hot" />
+        <line x1={sx(QUAD_X)} x2={sx(QUAD_X)} y1={sy(0)} y2={sy(ymax)} className="quad-line" />
+        <line x1={sx(0)} x2={sx(xmax)} y1={sy(QUAD_Y)} y2={sy(QUAD_Y)} className="quad-line" />
+        <line x1={sx(0)} x2={sx(xmax)} y1={sy(0)} y2={sy(0)} className="quad-axisline" />
+        <line x1={sx(0)} x2={sx(0)} y1={sy(0)} y2={sy(ymax)} className="quad-axisline" />
+        <text x={sx(xmax) - 8} y={sy(ymax) + 16} textAnchor="end" className="quad-label hot">빈칸 의심</text>
+        <text x={sx(0) + 8} y={sy(ymax) + 16} className="quad-label">의견이 갈림</text>
+        <text x={sx(xmax) - 8} y={sy(0) - 8} textAnchor="end" className="quad-label">합의했지만 근거 빈약</text>
+        <text x={sx(0) + 8} y={sy(0) - 8} className="quad-label">안정적 합의</text>
+        <text x={sx(xmax)} y={H - 8} textAnchor="end" className="quad-axis">출처 빈약 →</text>
+        <text x={sx(0)} y={H - 8} className="quad-axis">0</text>
+        <text x={12} y={sy(ymax)} textAnchor="end" className="quad-axis" transform={`rotate(-90 12 ${sy(ymax)})`}>
+          엇갈림 →
+        </text>
+        {points.map((p) => (
+          <a key={p.slug} href={p.href}>
+            <title>{`${p.text} · 엇갈림 ${pct(p.y)} · 출처 빈약 ${pct(p.x)} · 빈칸 ${pct(p.blank)}`}</title>
+            <circle cx={sx(p.x)} cy={sy(p.y)} r={4.5 + 8 * (p.blank ?? 0)} className={`quad-dot ${level(p.blank) === "높음" ? "hi" : ""}`} />
+          </a>
+        ))}
+      </svg>
+      <figcaption>
+        점 하나가 질문 하나예요. 분홍 영역에 들어간 질문이 빈칸 점수 {Math.round(BLANK_HIGH * 100)} 이상이에요. 점을 누르면 그 질문을 열어요.
+      </figcaption>
+    </figure>
   );
 }
 

@@ -42,7 +42,17 @@ export interface QuestionView {
   publicShare: number | null;
   todo: string;
   why: string;
+  checklist: CheckItem[];
   brandShaky: boolean | null;
+}
+
+export interface CheckItem {
+  domain: string;
+  type: string;
+  label: string;
+  ais: number; // 이 도메인을 인용한 AI 수
+  cites: number;
+  check: string;
 }
 
 export interface BrandLens {
@@ -81,12 +91,51 @@ export interface Diagnosis {
 
 export const typeLabel = (t: string) => SOURCE_TYPE_KO[t] ?? t;
 
+/** 출처 유형별로 확인할 공식 정보. 정확한 정보를 갖추는 일만 적는다. */
+const CHECK_BY_TYPE: Record<string, string> = {
+  directory: "주소·전화번호·운영시간이 공식 정보와 같은지",
+  portal: "소개·연락처·위치 정보가 최신인지",
+  public: "기관이 공개한 정보가 최신인지",
+  shopping: "상품명·판매처 정보가 공식 정보와 같은지",
+  social: "공식 계정의 안내가 최신인지",
+  community: "이전 주소나 끝난 안내처럼 오래된 정보가 남아 있지 않은지",
+  media: "기사 속 이름·위치·연락처가 정확한지",
+  reference: "기본 정보가 공식 정보와 같은지",
+  other: "이 사이트의 정보가 공식 정보와 같은지",
+};
+
+/** 최신 주 답변에서 가장 많이 인용된 사이트와 점검할 내용. */
+export function checklist(responses: QuestionResults["responses"], limit = 5): CheckItem[] {
+  const by = new Map<string, { type: string; models: Set<string>; cites: number }>();
+  for (const r of responses) {
+    if (r.status !== "ok") continue;
+    for (const c of r.citations) {
+      if (!c.domain) continue;
+      const e = by.get(c.domain) ?? { type: c.type ?? "other", models: new Set<string>(), cites: 0 };
+      e.models.add(r.model_id);
+      e.cites += 1;
+      by.set(c.domain, e);
+    }
+  }
+  return [...by]
+    .sort((a, b) => b[1].models.size - a[1].models.size || b[1].cites - a[1].cites || a[0].localeCompare(b[0]))
+    .slice(0, limit)
+    .map(([domain, e]) => ({
+      domain,
+      type: e.type,
+      label: typeLabel(e.type),
+      ais: e.models.size,
+      cites: e.cites,
+      check: CHECK_BY_TYPE[e.type] ?? CHECK_BY_TYPE.other,
+    }));
+}
+
 /** 할 일로 꼽을 만큼 쓰인 출처 유형의 최소 비율 */
 export const TODO_MIN_SHARE = 0.2;
 
 export function todoLine(types: { type: string; label: string; count: number }[], s: SourceWeakness | null): string {
   if (!s) return "답변이 모자라 아직 판단하기 어려워요.";
-  if (s.noCitationRate >= 0.5) return "근거 출처가 거의 없어요. 공식 웹사이트에 정확한 공식 정보를 올려 두세요.";
+  if (s.noCitationRate >= 0.5) return "출처를 안 단 AI가 많아요. 공식 웹사이트에 정확한 공식 정보를 올려 두세요.";
   const total = types.reduce((a, t) => a + t.count, 0);
   const main = types
     .filter((t) => t.type !== "other" && total > 0 && t.count / total >= TODO_MIN_SHARE)
@@ -105,9 +154,11 @@ export function whyLine(d: Disagreement | null, s: SourceWeakness | null): strin
     else if (d.Dprime >= 0.6) out.push(`AI 절반 이상이 함께 꼽은 곳이 ${d.consensus}곳뿐이에요`);
   }
   if (s) {
-    if (s.noCitationRate >= 0.3) out.push(`답변의 ${Math.round(s.noCitationRate * 100)}%에 인용이 없어요`);
+    const none = Math.round(s.noCitationRate * s.answers);
+    if (s.noCitationRate >= 0.3) out.push(`AI ${s.answers}곳 중 ${none}곳이 출처 없이 답했어요`);
     else if ((s.hhi ?? 0) >= 0.25) out.push("인용이 몇 사이트에 몰려 있어요");
     else if (s.domains < 10) out.push(`인용된 사이트가 ${s.domains}곳뿐이에요`);
+    else if (none > 0 && out.length === 0) out.push(`AI ${s.answers}곳 중 ${none}곳은 출처 없이 답했어요`);
   }
   if (!d && !s) return "답변이 모자라 판단하기 어려워요.";
   if (!out.length) return "AI들이 비슷한 곳을 꼽고, 근거 출처도 고른 편이에요.";
@@ -180,6 +231,7 @@ export function buildView(r: QuestionResults, meta: QuestionListItem | undefined
     publicShare,
     todo: todoLine(sourceTypes, s),
     why: whyLine(d, s),
+    checklist: checklist(latest),
     brandShaky,
   };
 }

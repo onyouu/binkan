@@ -7,7 +7,7 @@ import { level } from "@/lib/metrics";
 import { savedDiagnosis } from "@/lib/snapshot";
 import { typeLabel, type Diagnosis } from "@/lib/view";
 import { KoreaMap } from "../map";
-import { Chips, Footer, Header, Icon, pct, QuestionCard } from "../ui";
+import { Chips, Footer, Header, Icon, pct, Quadrant, QuestionCard } from "../ui";
 
 type Props = { searchParams: Promise<{ q?: string; open?: string }> };
 
@@ -137,12 +137,36 @@ function RegionPanel({ d }: { d: Diagnosis }) {
         <div className="stat t-purple">
           <span>공공기관 출처</span>
           <b>{pct(r.publicShare)}%</b>
+          <small>살펴본 질문의 인용 기준</small>
         </div>
         <div className="stat t-pink">
           <span>평균 빈칸</span>
           <b>{pct(r.avgBlank)}</b>
+          <small>살펴본 질문 {d.questions.length}개 기준</small>
         </div>
       </div>
+    </section>
+  );
+}
+
+function QuadFor({ d }: { d: Diagnosis }) {
+  const pts = d.questions
+    .filter((q) => q.d && q.s)
+    .map((q) => ({
+      slug: q.slug,
+      text: q.text,
+      x: q.s!.S,
+      y: q.d!.Dprime,
+      blank: q.blank,
+      href: `/search?q=${encodeURIComponent(d.query)}&open=${q.slug}#${q.slug}`,
+    }));
+  if (pts.length < 2) return null;
+  return (
+    <section className="quad-wrap">
+      <h2>
+        한눈에 보기 <small>살펴본 질문 {pts.length}개</small>
+      </h2>
+      <Quadrant points={pts} />
     </section>
   );
 }
@@ -248,7 +272,10 @@ export default async function SearchPage({ searchParams }: Props) {
       )}
 
       {d && d.questions.length > 0 && (
-        <Questions d={d} open={open ?? null} />
+        <>
+          <QuadFor d={d} />
+          <Questions d={d} open={open ?? null} />
+        </>
       )}
 
       <Footer week={week} />

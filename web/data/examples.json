@@ -301,8 +301,50 @@
      }
     ],
     "publicShare": 0.09090909090909091,
-    "todo": "근거 출처가 거의 없어요. 공식 웹사이트에 정확한 공식 정보를 올려 두세요.",
-    "why": "AI 절반 이상이 함께 꼽은 곳이 없어요. 답변의 50%에 인용이 없어요.",
+    "todo": "출처를 안 단 AI가 많아요. 공식 웹사이트에 정확한 공식 정보를 올려 두세요.",
+    "why": "AI 절반 이상이 함께 꼽은 곳이 없어요. AI 6곳 중 3곳이 출처 없이 답했어요.",
+    "checklist": [
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 6,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "apure.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "keyzard.cc",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "korean.visitkorea.or.kr",
+      "type": "public",
+      "label": "공공기관",
+      "ais": 1,
+      "cites": 1,
+      "check": "기관이 공개한 정보가 최신인지"
+     },
+     {
+      "domain": "localnaeil.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -596,7 +638,49 @@
     ],
     "publicShare": 0.045454545454545456,
     "todo": "AI는 주로 포털(32%)을 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
-    "why": "AI 절반 이상이 함께 꼽은 곳이 없어요. 답변의 33%에 인용이 없어요.",
+    "why": "AI 절반 이상이 함께 꼽은 곳이 없어요. AI 6곳 중 2곳이 출처 없이 답했어요.",
+    "checklist": [
+     {
+      "domain": "browncherry.co.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 4,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 6,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "bluer.co.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "bwissue.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "dafanew.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -936,6 +1020,48 @@
     "publicShare": 0,
     "todo": "AI는 주로 포털(30%)을 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI 절반 이상이 함께 꼽은 곳이 2곳뿐이에요.",
+    "checklist": [
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 5,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "genrank.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "korean.visitseoul.net",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "a-ha.io",
+      "type": "community",
+      "label": "커뮤니티",
+      "ais": 1,
+      "cites": 1,
+      "check": "이전 주소나 끝난 안내처럼 오래된 정보가 남아 있지 않은지"
+     },
+     {
+      "domain": "baby.tali.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -1273,7 +1399,49 @@
     ],
     "publicShare": 0,
     "todo": "AI는 주로 포털(30%)을 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
-    "why": "AI들이 비슷한 곳을 꼽고, 근거 출처도 고른 편이에요.",
+    "why": "AI 6곳 중 1곳은 출처 없이 답했어요.",
+    "checklist": [
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 2,
+      "cites": 4,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "tlj.co.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "brandsignal.co.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "chicagokoreatimes.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "fchamall.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -1624,6 +1792,48 @@
     "publicShare": 0.03571428571428571,
     "todo": "AI는 주로 포털(29%), 커뮤니티(21%)를 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI들이 비슷한 곳을 꼽고, 근거 출처도 고른 편이에요.",
+    "checklist": [
+     {
+      "domain": "a-ha.io",
+      "type": "community",
+      "label": "커뮤니티",
+      "ais": 3,
+      "cites": 5,
+      "check": "이전 주소나 끝난 안내처럼 오래된 정보가 남아 있지 않은지"
+     },
+     {
+      "domain": "youtube.com",
+      "type": "social",
+      "label": "소셜",
+      "ais": 2,
+      "cites": 2,
+      "check": "공식 계정의 안내가 최신인지"
+     },
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 4,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "m.place.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 3,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "map.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 3,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -1968,6 +2178,48 @@
     "publicShare": 0,
     "todo": "AI는 주로 지도·업체정보(45%), 포털(22%)을 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI 절반 이상이 함께 꼽은 곳이 2곳뿐이에요.",
+    "checklist": [
+     {
+      "domain": "visitbusan.net",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 5,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "m.place.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 10,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "map.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 10,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 5,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "m.blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 2,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -2324,6 +2576,48 @@
     "publicShare": 0.06666666666666667,
     "todo": "AI는 주로 포털(30%)을 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI들이 비슷한 곳을 꼽고, 근거 출처도 고른 편이에요.",
+    "checklist": [
+     {
+      "domain": "fchamall.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 3,
+      "cites": 3,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 2,
+      "cites": 7,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "jumpo.shop",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 3,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "genrank.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "m.blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 2,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -2672,6 +2966,48 @@
     "publicShare": 0.024390243902439025,
     "todo": "AI는 주로 지도·업체정보(29%), 포털(24%)을 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI들이 비슷한 곳을 꼽고, 근거 출처도 고른 편이에요.",
+    "checklist": [
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 2,
+      "cites": 6,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "wegive.co.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "m.place.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 6,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "map.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 6,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "m.blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 3,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     }
+    ],
     "brandShaky": null
    }
   ],
@@ -2990,6 +3326,48 @@
     "publicShare": 0,
     "todo": "AI는 주로 지도·업체정보(55%)를 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI 절반 이상이 함께 꼽은 곳이 1곳뿐이에요. 인용이 몇 사이트에 몰려 있어요.",
+    "checklist": [
+     {
+      "domain": "gangnam.dentist",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 3,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "gangnam.health",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "map.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 15,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "blanche.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 1,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -3284,6 +3662,48 @@
     "publicShare": 0.02857142857142857,
     "todo": "AI는 주로 지도·업체정보(37%)를 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI 절반 이상이 함께 꼽은 곳이 없어요.",
+    "checklist": [
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 2,
+      "cites": 4,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "dentstat.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 4,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "m.place.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 6,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "map.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 6,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "selhaz.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -3550,6 +3970,48 @@
     "publicShare": 0,
     "todo": "AI는 주로 지도·업체정보(46%)를 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI 절반 이상이 함께 꼽은 곳이 없어요.",
+    "checklist": [
+     {
+      "domain": "dentstat.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 6,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "xn--939au0gw0b81h86m.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "map.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 10,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "m.place.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 9,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 2,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -3874,6 +4336,48 @@
     "publicShare": 0.1,
     "todo": "AI는 주로 개별 웹사이트를 근거로 써요. 공식 웹사이트의 정보를 정확하게 갖춰 두세요.",
     "why": "AI들이 비슷한 곳을 꼽고, 근거 출처도 고른 편이에요.",
+    "checklist": [
+     {
+      "domain": "genrank.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 3,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "brandatlas.co.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "guro-ud.co.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "udc-bg.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 2,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -4212,6 +4716,48 @@
     "publicShare": 0.047619047619047616,
     "todo": "AI는 주로 개별 웹사이트를 근거로 써요. 공식 웹사이트의 정보를 정확하게 갖춰 두세요.",
     "why": "AI들이 비슷한 곳을 꼽고, 근거 출처도 고른 편이에요.",
+    "checklist": [
+     {
+      "domain": "dental.koree.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "goodhosrank.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 2,
+      "cites": 2,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "genrank.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 3,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 2,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "alioplus.go.kr",
+      "type": "public",
+      "label": "공공기관",
+      "ais": 1,
+      "cites": 1,
+      "check": "기관이 공개한 정보가 최신인지"
+     }
+    ],
     "brandShaky": null
    }
   ],
@@ -4651,6 +5197,48 @@
     "publicShare": 0,
     "todo": "AI는 주로 쇼핑(35%)을 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI 절반 이상이 함께 꼽은 곳이 2곳뿐이에요.",
+    "checklist": [
+     {
+      "domain": "theguru.co.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "product.shopping.naver.com",
+      "type": "shopping",
+      "label": "쇼핑",
+      "ais": 1,
+      "cites": 9,
+      "check": "상품명·판매처 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 3,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "beveragedaily.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "brandirectory.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": true
    },
    {
@@ -5008,6 +5596,48 @@
     "publicShare": 0,
     "todo": "AI는 주로 포털(30%)을 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI 절반 이상이 함께 꼽은 곳이 2곳뿐이에요.",
+    "checklist": [
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 5,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "genrank.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "korean.visitseoul.net",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "a-ha.io",
+      "type": "community",
+      "label": "커뮤니티",
+      "ais": 1,
+      "cites": 1,
+      "check": "이전 주소나 끝난 안내처럼 오래된 정보가 남아 있지 않은지"
+     },
+     {
+      "domain": "baby.tali.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": true
    },
    {
@@ -5378,6 +6008,48 @@
     "publicShare": 0,
     "todo": "AI는 주로 쇼핑(31%), 포털(25%)을 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI들이 비슷한 곳을 꼽고, 근거 출처도 고른 편이에요.",
+    "checklist": [
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 2,
+      "cites": 8,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "kurlyglobal.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "the-edit.co.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "product.shopping.naver.com",
+      "type": "shopping",
+      "label": "쇼핑",
+      "ais": 1,
+      "cites": 10,
+      "check": "상품명·판매처 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "youtube.com",
+      "type": "social",
+      "label": "소셜",
+      "ais": 1,
+      "cites": 2,
+      "check": "공식 계정의 안내가 최신인지"
+     }
+    ],
     "brandShaky": true
    },
    {
@@ -5756,6 +6428,48 @@
     "publicShare": 0,
     "todo": "AI는 주로 지도·업체정보(50%)를 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI들이 비슷한 곳을 꼽고, 근거 출처도 고른 편이에요.",
+    "checklist": [
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 2,
+      "cites": 5,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "the-edit.co.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "m.place.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 10,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "map.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 10,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "10000lab.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": true
    },
    {
@@ -6122,6 +6836,48 @@
     "publicShare": 0,
     "todo": "AI는 주로 포털(32%)을 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI들이 비슷한 곳을 꼽고, 근거 출처도 고른 편이에요.",
+    "checklist": [
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 3,
+      "cites": 9,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "fchamall.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "clien.net",
+      "type": "community",
+      "label": "커뮤니티",
+      "ais": 1,
+      "cites": 2,
+      "check": "이전 주소나 끝난 안내처럼 오래된 정보가 남아 있지 않은지"
+     },
+     {
+      "domain": "adspo.co",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "blog.alacartemall.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": true
    },
    {
@@ -6496,6 +7252,48 @@
     "publicShare": 0.06666666666666667,
     "todo": "AI는 주로 포털(30%)을 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI들이 비슷한 곳을 꼽고, 근거 출처도 고른 편이에요.",
+    "checklist": [
+     {
+      "domain": "fchamall.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 3,
+      "cites": 3,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 2,
+      "cites": 7,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "jumpo.shop",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 3,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "genrank.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "m.blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 2,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     }
+    ],
     "brandShaky": true
    }
   ],
@@ -6852,6 +7650,48 @@
     "publicShare": 0,
     "todo": "AI는 주로 지도·업체정보(62%)를 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI 절반 이상이 함께 꼽은 곳이 1곳뿐이에요.",
+    "checklist": [
+     {
+      "domain": "mamedene.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 3,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "m.place.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 10,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "map.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 10,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 5,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "gangnam-hairshop.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -7177,6 +8017,48 @@
     "publicShare": 0,
     "todo": "AI는 주로 지도·업체정보(56%)를 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI 절반 이상이 함께 꼽은 곳이 없어요.",
+    "checklist": [
+     {
+      "domain": "brunch.co.kr",
+      "type": "portal",
+      "label": "포털",
+      "ais": 2,
+      "cites": 2,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "m.place.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 10,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "map.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 10,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 5,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "appiks.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -7500,6 +8382,48 @@
     "publicShare": 0,
     "todo": "AI는 주로 지도·업체정보(51%)를 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI 절반 이상이 함께 꼽은 곳이 1곳뿐이에요.",
+    "checklist": [
+     {
+      "domain": "lee-en.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 3,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "mayline.co.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "m.place.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 10,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "map.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 10,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 5,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -7842,7 +8766,49 @@
     ],
     "publicShare": 0,
     "todo": "AI는 주로 지도·업체정보(65%), 포털(23%)을 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
-    "why": "AI들이 비슷한 곳을 꼽고, 근거 출처도 고른 편이에요.",
+    "why": "AI 6곳 중 1곳은 출처 없이 답했어요.",
+    "checklist": [
+     {
+      "domain": "kr.trip.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 2,
+      "cites": 5,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "m.place.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 10,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "map.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 10,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 7,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "diningcode.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 3,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -8199,7 +9165,49 @@
     ],
     "publicShare": 0,
     "todo": "AI는 주로 지도·업체정보(53%)를 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
-    "why": "AI들이 비슷한 곳을 꼽고, 근거 출처도 고른 편이에요.",
+    "why": "AI 6곳 중 1곳은 출처 없이 답했어요.",
+    "checklist": [
+     {
+      "domain": "daangn.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 2,
+      "cites": 4,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "m.place.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 10,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "map.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 10,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 4,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "en.wikipedia.org",
+      "type": "reference",
+      "label": "백과·참고자료",
+      "ais": 1,
+      "cites": 4,
+      "check": "기본 정보가 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -8535,6 +9543,48 @@
     "publicShare": 0.022222222222222223,
     "todo": "AI는 주로 지도·업체정보(51%)를 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI 절반 이상이 함께 꼽은 곳이 1곳뿐이에요.",
+    "checklist": [
+     {
+      "domain": "gangnamcar.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 3,
+      "cites": 7,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "m.place.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 10,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "map.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 10,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "skuc.co.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "wikicar.co.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -8883,6 +9933,48 @@
     "publicShare": 0,
     "todo": "AI는 주로 지도·업체정보(51%), 포털(24%)을 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI들이 비슷한 곳을 꼽고, 근거 출처도 고른 편이에요.",
+    "checklist": [
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 2,
+      "cites": 6,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "m.place.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 10,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "map.naver.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 1,
+      "cites": 10,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "m.blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 4,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "genrank.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -9226,6 +10318,48 @@
     "publicShare": 0,
     "todo": "AI는 주로 지도·업체정보(56%)를 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI들이 비슷한 곳을 꼽고, 근거 출처도 고른 편이에요.",
+    "checklist": [
+     {
+      "domain": "mycle.co.kr",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 3,
+      "cites": 3,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 2,
+      "cites": 4,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "michelin.co.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 3,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "tire-pick.com",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 2,
+      "cites": 3,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     },
+     {
+      "domain": "service.mycle.co.kr",
+      "type": "directory",
+      "label": "지도·업체정보",
+      "ais": 2,
+      "cites": 2,
+      "check": "주소·전화번호·운영시간이 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": null
    }
   ],
@@ -9582,6 +10716,48 @@
     "publicShare": 0.038461538461538464,
     "todo": "AI는 주로 쇼핑(42%)을 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI 절반 이상이 함께 꼽은 곳이 없어요.",
+    "checklist": [
+     {
+      "domain": "a-ha.io",
+      "type": "community",
+      "label": "커뮤니티",
+      "ais": 2,
+      "cites": 2,
+      "check": "이전 주소나 끝난 안내처럼 오래된 정보가 남아 있지 않은지"
+     },
+     {
+      "domain": "buhopro.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "product.shopping.naver.com",
+      "type": "shopping",
+      "label": "쇼핑",
+      "ais": 1,
+      "cites": 8,
+      "check": "상품명·판매처 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "youtube.com",
+      "type": "social",
+      "label": "소셜",
+      "ais": 1,
+      "cites": 3,
+      "check": "공식 계정의 안내가 최신인지"
+     },
+     {
+      "domain": "82cook.com",
+      "type": "community",
+      "label": "커뮤니티",
+      "ais": 1,
+      "cites": 1,
+      "check": "이전 주소나 끝난 안내처럼 오래된 정보가 남아 있지 않은지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -9903,6 +11079,48 @@
     "publicShare": 0,
     "todo": "AI는 주로 쇼핑(34%), 포털(25%)을 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI 절반 이상이 함께 꼽은 곳이 없어요.",
+    "checklist": [
+     {
+      "domain": "browncherry.co.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 3,
+      "cites": 3,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 2,
+      "cites": 7,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "product.shopping.naver.com",
+      "type": "shopping",
+      "label": "쇼핑",
+      "ais": 1,
+      "cites": 9,
+      "check": "상품명·판매처 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "news.jkn.co.kr",
+      "type": "media",
+      "label": "언론",
+      "ais": 1,
+      "cites": 2,
+      "check": "기사 속 이름·위치·연락처가 정확한지"
+     },
+     {
+      "domain": "cafegrade.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -10221,6 +11439,48 @@
     "publicShare": 0,
     "todo": "AI는 주로 포털(25%), 쇼핑(25%)을 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI 절반 이상이 함께 꼽은 곳이 없어요.",
+    "checklist": [
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 7,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "product.shopping.naver.com",
+      "type": "shopping",
+      "label": "쇼핑",
+      "ais": 1,
+      "cites": 7,
+      "check": "상품명·판매처 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "1kgcoffee.co.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "americastestkitchen.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "baristapaulbassett.co.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -10565,6 +11825,48 @@
     "publicShare": 0,
     "todo": "AI는 주로 포털(37%), 커뮤니티(21%)를 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI 절반 이상이 함께 꼽은 곳이 2곳뿐이에요.",
+    "checklist": [
+     {
+      "domain": "youtube.com",
+      "type": "social",
+      "label": "소셜",
+      "ais": 2,
+      "cites": 2,
+      "check": "공식 계정의 안내가 최신인지"
+     },
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 2,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "m.blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 2,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "m.kin.naver.com",
+      "type": "community",
+      "label": "커뮤니티",
+      "ais": 1,
+      "cites": 2,
+      "check": "이전 주소나 끝난 안내처럼 오래된 정보가 남아 있지 않은지"
+     },
+     {
+      "domain": "blog.remited.ai",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -10917,7 +12219,49 @@
     ],
     "publicShare": 0,
     "todo": "AI는 주로 쇼핑(35%)을 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
-    "why": "AI들이 비슷한 곳을 꼽고, 근거 출처도 고른 편이에요.",
+    "why": "AI 6곳 중 1곳은 출처 없이 답했어요.",
+    "checklist": [
+     {
+      "domain": "product.shopping.naver.com",
+      "type": "shopping",
+      "label": "쇼핑",
+      "ais": 1,
+      "cites": 9,
+      "check": "상품명·판매처 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 4,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "nespresso.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 3,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "cafegrade.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "coffeecapsuleguide.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -11257,6 +12601,48 @@
     "publicShare": 0,
     "todo": "AI는 주로 쇼핑(30%)을 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI 절반 이상이 함께 꼽은 곳이 2곳뿐이에요.",
+    "checklist": [
+     {
+      "domain": "browncherry.co.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 5,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "product.shopping.naver.com",
+      "type": "shopping",
+      "label": "쇼핑",
+      "ais": 1,
+      "cites": 10,
+      "check": "상품명·판매처 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 1,
+      "cites": 6,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "a-ha.io",
+      "type": "community",
+      "label": "커뮤니티",
+      "ais": 1,
+      "cites": 2,
+      "check": "이전 주소나 끝난 안내처럼 오래된 정보가 남아 있지 않은지"
+     },
+     {
+      "domain": "blog.alacartemall.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -11609,6 +12995,48 @@
     "publicShare": 0,
     "todo": "AI는 주로 쇼핑(31%), 포털(25%)을 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI들이 비슷한 곳을 꼽고, 근거 출처도 고른 편이에요.",
+    "checklist": [
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 2,
+      "cites": 8,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "kurlyglobal.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "the-edit.co.kr",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "product.shopping.naver.com",
+      "type": "shopping",
+      "label": "쇼핑",
+      "ais": 1,
+      "cites": 10,
+      "check": "상품명·판매처 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "youtube.com",
+      "type": "social",
+      "label": "소셜",
+      "ais": 1,
+      "cites": 2,
+      "check": "공식 계정의 안내가 최신인지"
+     }
+    ],
     "brandShaky": null
    },
    {
@@ -11957,6 +13385,48 @@
     "publicShare": 0,
     "todo": "AI는 주로 포털(32%)을 봐요. 그곳의 공식 정보가 정확한지 확인하세요.",
     "why": "AI들이 비슷한 곳을 꼽고, 근거 출처도 고른 편이에요.",
+    "checklist": [
+     {
+      "domain": "blog.naver.com",
+      "type": "portal",
+      "label": "포털",
+      "ais": 3,
+      "cites": 9,
+      "check": "소개·연락처·위치 정보가 최신인지"
+     },
+     {
+      "domain": "fchamall.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 2,
+      "cites": 2,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "clien.net",
+      "type": "community",
+      "label": "커뮤니티",
+      "ais": 1,
+      "cites": 2,
+      "check": "이전 주소나 끝난 안내처럼 오래된 정보가 남아 있지 않은지"
+     },
+     {
+      "domain": "adspo.co",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     },
+     {
+      "domain": "blog.alacartemall.com",
+      "type": "other",
+      "label": "기타 웹사이트",
+      "ais": 1,
+      "cites": 1,
+      "check": "이 사이트의 정보가 공식 정보와 같은지"
+     }
+    ],
     "brandShaky": null
    }
   ],
