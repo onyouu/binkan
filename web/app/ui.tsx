@@ -139,6 +139,7 @@ export function QuestionCard({
             <Bar label="빈칸" value={q.blank} tone="pink" />
           </div>
 
+          {q.weekly && <WeekLine w={q.weekly} />}
           <Basis q={q} />
 
           <p className="agreed">
@@ -207,6 +208,26 @@ export function QuestionCard({
       </details>
     </article>
   );
+}
+
+export function delta(w: { now: number | null; prev: number | null }): number | null {
+  return w.now === null || w.prev === null ? null : Math.round(w.now * 100) - Math.round(w.prev * 100);
+}
+
+function WeekLine({ w }: { w: NonNullable<QuestionView["weekly"]> }) {
+  const dv = delta(w);
+  return (
+    <p className="weekline">
+      <span className="label">주간 빈칸</span> 지난주 {pct(w.prev)} → 이번 주 {pct(w.now)}
+      {dv !== null && <Delta v={dv} />}
+      <small>한 주치 답변 기준</small>
+    </p>
+  );
+}
+
+export function Delta({ v }: { v: number }) {
+  if (v === 0) return <span className="delta same">변화 없음</span>;
+  return <span className={`delta ${v > 0 ? "up" : "down"}`}>{v > 0 ? `+${v}` : `${v}`}</span>;
 }
 
 /** 점수 밑의 계산 근거. 펼쳐야 보인다. */

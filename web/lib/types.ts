@@ -20,7 +20,7 @@ export interface ResponseRow {
   model_id: string;
   week_start: string;
   status: "ok" | "empty" | "failed";
-  entities: { id: string; slug: string; name: string; rank: number }[];
+  entities: { id: string; slug: string; name: string; rank: number; role?: string }[];
   citations: Citation[];
 }
 

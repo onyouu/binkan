@@ -105,7 +105,7 @@ h3 { font-size: 16px; margin: 0 0 10px; }
 .rscore { color: var(--pink-fg); font-size: 15px; }
 
 .hint.top { margin: -8px 0 10px; }
-.card h2 small, .quad-wrap h2 small { font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 6px; letter-spacing: 0; }
+.card h2 small, .quad-wrap h2 small, .weektable h2 small { font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 6px; letter-spacing: 0; }
 .quad-card { margin-top: 20px; }
 
 /* 4분면 */
@@ -121,6 +121,22 @@ h3 { font-size: 16px; margin: 0 0 10px; }
 .quad-dot.hi { fill: var(--pink-ac); fill-opacity: .8; }
 .quad a:hover .quad-dot, .quad a:focus-visible .quad-dot { fill-opacity: 1; stroke: var(--title); }
 .quad figcaption { font-size: 12.5px; color: var(--muted); text-align: center; margin-top: 6px; }
+
+/* 주간 비교 */
+.weekline { font-size: 13.5px; margin: -4px 0 10px; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.weekline .label { font-weight: 800; color: var(--title); }
+.weekline small { color: var(--muted); }
+.delta { font-size: 12px; font-weight: 800; padding: 1px 9px; border-radius: 999px; }
+.delta.up { background: var(--pink-bg); color: var(--pink-fg); }
+.delta.down { background: var(--mint-bg); color: var(--mint-fg); }
+.delta.same { background: var(--gray-bg); color: var(--gray-fg); }
+.weektable table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.weektable th { text-align: left; font-size: 12.5px; color: var(--muted); font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.weektable td { padding: 10px 8px; border-bottom: 1px solid var(--line); }
+.weektable th:not(:first-child), .weektable td:not(:first-child) { text-align: right; white-space: nowrap; }
+.weektable a { color: var(--title); font-weight: 700; text-decoration: none; }
+.weektable a:hover { color: var(--purple-fg); }
+.dots-legend .dot { margin: 0 2px 0 8px; vertical-align: -1px; width: 9px; height: 9px; }
 
 /* 계산 근거, 점검 목록 */
 .basis { margin: -4px 0 12px; font-size: 13px; }
@@ -286,7 +302,7 @@ h3 { font-size: 16px; margin: 0 0 10px; }
   .search.compact { min-width: 0; width: 100%; }
   .panels, .duo, .basis-grid { grid-template-columns: 1fr; }
   .rank-card { order: -1; }
-  .surface li { white-space: normal; }
+  .surfaces { grid-template-columns: 1fr; }
   .checks li { grid-template-columns: 1fr; gap: 2px; }
   .surfaces { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }

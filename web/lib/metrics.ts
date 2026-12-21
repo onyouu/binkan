@@ -46,6 +46,24 @@ export function currentCells(r: QuestionResults): Cell[] {
   return r.cells_4w.cells.filter((c) => live.has(c.model_id));
 }
 
+/**
+ * 한 주치 답변을 셀 모양으로 바꾼다(언급 1, 시도 1, 순위 = 답변 속 순위).
+ * 4주 셀과 같은 함수로 엇갈림을 계산해 주간 비교에 쓴다.
+ */
+export function weekCells(responses: ResponseRow[], live: Set<string>): Cell[] {
+  const out: Cell[] = [];
+  for (const r of responses) {
+    if (r.status !== "ok" || !live.has(r.model_id)) continue;
+    const seen = new Set<string>();
+    for (const e of r.entities) {
+      if ((e.role && e.role !== "answer") || seen.has(e.id)) continue;
+      seen.add(e.id);
+      out.push({ entity_id: e.id, model_id: r.model_id, trials: 1, mentions: 1, mean_rank: e.rank, cited: null });
+    }
+  }
+  return out;
+}
+
 /** 표면별 상위 k개: 언급 수 내림차순, 같으면 평균 순위 오름차순, 그다음 id. 언급 0은 제외. */
 export function topSets(cells: Cell[], k = TOP_K): Map<string, string[]> {
   const by = new Map<string, Cell[]>();

@@ -53,7 +53,10 @@ export default async function Home() {
 
       <section className="hero">
         <h1>AI가 아직 못 채운 곳을 찾아요</h1>
-        <p className="lead">AI 6곳의 추천이 엇갈리고 근거도 빈약한 질문을 찾아 드려요.</p>
+        <p className="lead">
+          우리 브랜드와 지역을 AI는 어떻게 추천할까요? 기업·지자체 정보 담당자를 위해 6개 AI의 답을 비교하고, 보완할 공식 정보를
+          찾아 드려요.
+        </p>
         <SearchForm />
         <Chips items={EXAMPLES} />
       </section>

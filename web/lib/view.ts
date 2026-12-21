@@ -10,6 +10,7 @@ import {
   sourceWeakness,
   topSets,
   topSourceType,
+  weekCells,
   type Disagreement,
   type SourceWeakness,
 } from "./metrics";
@@ -43,7 +44,29 @@ export interface QuestionView {
   todo: string;
   why: string;
   checklist: CheckItem[];
+  weekly?: Weekly | null;
+  weekNow?: number | null; // 이번 주 한 주치 답변만으로 계산한 빈칸
   brandShaky: boolean | null;
+}
+
+/** 한 주치 답변만으로 계산한 빈칸(4주 점수와 같은 산식, 창만 1주). */
+export interface Weekly {
+  week: string;
+  now: number | null;
+  prevWeek: string;
+  prev: number | null;
+}
+
+export function weeklyBlank(r: QuestionResults, week: string): number | null {
+  const live = new Set(r.models.map((m) => m.model_id));
+  const rows = r.responses.filter((x) => x.week_start === week);
+  return blankScore(disagreement(weekCells(rows, live)), sourceWeakness(rows));
+}
+
+export function prevWeekOf(week: string): string {
+  const t = new Date(`${week}T00:00:00Z`);
+  t.setUTCDate(t.getUTCDate() - 7);
+  return t.toISOString().slice(0, 10);
 }
 
 export interface CheckItem {
@@ -85,6 +108,7 @@ export interface Diagnosis {
   questions: QuestionView[];
   gaps: string[];
   notice: string | null;
+  actions?: { label: string; href: string }[]; // 안내와 함께 보여 줄 다음 검색
   weekStart: string | null;
   savedAt: string | null; // 저장본을 보여 줄 때 그 기준 주차
 }
@@ -137,13 +161,19 @@ export function todoLine(types: { type: string; label: string; count: number }[]
   if (!s) return "답변이 모자라 아직 판단하기 어려워요.";
   if (s.noCitationRate >= 0.5) return "출처를 안 단 AI가 많아요. 공식 웹사이트에 정확한 공식 정보를 올려 두세요.";
   const total = types.reduce((a, t) => a + t.count, 0);
-  const main = types
-    .filter((t) => t.type !== "other" && total > 0 && t.count / total >= TODO_MIN_SHARE)
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 2);
-  if (!main.length) return "AI는 주로 개별 웹사이트를 근거로 써요. 공식 웹사이트의 정보를 정확하게 갖춰 두세요.";
-  const named = main.map((t) => `${t.label}(${Math.round((t.count / total) * 100)}%)`).join(", ");
-  return `AI는 주로 ${josa(named, "을")} 봐요. 그곳의 공식 정보가 정확한지 확인하세요.`;
+  if (!total) return "인용된 출처가 없어요. 공식 웹사이트에 정확한 공식 정보를 올려 두세요.";
+  const share = (t: { count: number }) => Math.round((t.count / total) * 100);
+  const main = [...types].sort((a, b) => b.count - a.count).filter((t) => t.count / total >= TODO_MIN_SHARE).slice(0, 2);
+  const parts = (main.length ? main : [[...types].sort((a, b) => b.count - a.count)[0]])
+    .map((t) => `${t.label} ${share(t)}%`)
+    .join(", ");
+  const target = main.find((t) => t.type !== "other");
+  const hasOther = main.some((t) => t.type === "other");
+  const act = target
+    ? `${target.label}에서 ${CHECK_BY_TYPE[target.type] ?? CHECK_BY_TYPE.other} 확인하세요.`
+    : "공식 웹사이트의 정보를 정확하게 갖춰 두세요.";
+  const extra = target && hasOther ? " 공식 웹사이트 정보도 정확하게 갖춰 두세요." : "";
+  return `인용 출처는 ${parts}예요. ${act}${extra}`;
 }
 
 /** 빈칸 점수가 왜 그렇게 나왔는지 한 줄로. */
@@ -232,6 +262,7 @@ export function buildView(r: QuestionResults, meta: QuestionListItem | undefined
     todo: todoLine(sourceTypes, s),
     why: whyLine(d, s),
     checklist: checklist(latest),
+    weekNow: weeklyBlank(r, r.week_start),
     brandShaky,
   };
 }

@@ -59,6 +59,8 @@ export const api = {
   topCategories: () =>
     get<{ categories: Category[] }>("/categories", { limit: 1000 }).then((b) => b.categories.filter((c) => c.level === 1)),
   /** 최대 50개 질문의 최신 결과. 질문 하나당 일 쿼터 1을 쓰지만 분당 한도는 요청 1건이다. */
+  questionResults: (slug: string, week: string) =>
+    get<QuestionResults>(`/questions/${encodeURIComponent(slug)}/results`, { week }),
   bulkResults: (slugs: string[], regionId?: string) =>
     get<{ results: QuestionResults[]; missing: string[] }>("/questions/results", {
       slugs: slugs.join(","),

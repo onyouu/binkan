@@ -7,7 +7,7 @@ import { level } from "@/lib/metrics";
 import { savedDiagnosis } from "@/lib/snapshot";
 import { typeLabel, type Diagnosis } from "@/lib/view";
 import { KoreaMap } from "../map";
-import { Chips, Footer, Header, Icon, pct, Quadrant, QuestionCard } from "../ui";
+import { Chips, Delta, delta, Footer, Header, Icon, pct, Quadrant, QuestionCard } from "../ui";
 
 type Props = { searchParams: Promise<{ q?: string; open?: string }> };
 
@@ -94,7 +94,10 @@ function BrandPanel({ d }: { d: Diagnosis }) {
         ) : (
           <p className="small">없어요</p>
         )}
-        <p className="hint">점 하나가 AI 하나예요.</p>
+        <p className="hint dots-legend">
+          점 하나가 AI 하나, 4주 중 이 브랜드를 꼽은 횟수예요. <i className="dot t-mint" /> 3~4번 <i className="dot t-cream" /> 1~2번{" "}
+          <i className="dot t-gray" /> 0번
+        </p>
       </div>
       <div className="panel t-lilac">
         <h3>근거로 쓰인 사이트</h3>
@@ -145,6 +148,44 @@ function RegionPanel({ d }: { d: Diagnosis }) {
           <small>살펴본 질문 {d.questions.length}개 기준</small>
         </div>
       </div>
+    </section>
+  );
+}
+
+function WeekTable({ d }: { d: Diagnosis }) {
+  const rows = d.questions.filter((q) => q.weekly && (q.weekly.now !== null || q.weekly.prev !== null));
+  if (!rows.length) return null;
+  return (
+    <section className="weektable">
+      <h2>
+        지난주와 비교 <small>질문 {rows.length}개, 한 주치 답변 기준</small>
+      </h2>
+      <table>
+        <thead>
+          <tr>
+            <th>질문</th>
+            <th>{rows[0].weekly!.prevWeek.slice(5)} 주</th>
+            <th>{rows[0].weekly!.week.slice(5)} 주</th>
+            <th>변화</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((q) => {
+            const v = delta(q.weekly!);
+            return (
+              <tr key={q.slug}>
+                <td>
+                  <Link href={`/search?q=${encodeURIComponent(d.query)}&open=${q.slug}#${q.slug}`}>{q.text}</Link>
+                </td>
+                <td>{pct(q.weekly!.prev)}</td>
+                <td>{pct(q.weekly!.now)}</td>
+                <td>{v === null ? "–" : <Delta v={v} />}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="hint">4주 점수와 같은 산식을 한 주치 답변에만 적용했어요. 표본이 작아 주마다 크게 흔들릴 수 있어요.</p>
     </section>
   );
 }
@@ -238,6 +279,15 @@ export default async function SearchPage({ searchParams }: Props) {
           <div>
             <p>{d.notice}</p>
             {d.kind === "none" && <Chips items={EXAMPLES} />}
+            {d.actions && (
+              <p className="chips">
+                {d.actions.map((a) => (
+                  <Link key={a.href} href={a.href} className="chip">
+                    {a.label}
+                  </Link>
+                ))}
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -274,6 +324,7 @@ export default async function SearchPage({ searchParams }: Props) {
       {d && d.questions.length > 0 && (
         <>
           <QuadFor d={d} />
+          <WeekTable d={d} />
           <Questions d={d} open={open ?? null} />
         </>
       )}

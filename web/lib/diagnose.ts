@@ -6,7 +6,7 @@ import { api, GenRankError } from "./genrank";
 import { josa } from "./josa";
 import { parseQuery } from "./query";
 import type { Category, EntityHit, QuestionListItem, QuestionResults, Region } from "./types";
-import { buildView, regionSummary, type BrandLens, type Diagnosis } from "./view";
+import { buildView, prevWeekOf, regionSummary, weeklyBlank, type BrandLens, type Diagnosis } from "./view";
 
 export type { Diagnosis } from "./view";
 
@@ -162,7 +162,10 @@ async function topicLens(out: Diagnosis, cat: Category, region: Region | null): 
   return out;
 }
 
-function finish(out: Diagnosis): Diagnosis {
+/** 주간 비교는 빈칸 점수 상위 몇 개만(질문 하나당 요청 1건). */
+const WEEKLY_MAX = 3;
+
+async function finish(out: Diagnosis): Promise<Diagnosis> {
   const partial = out.questions.filter((q) => q.surfaces.some((s) => s.trials > 0 && s.trials < 4));
   if (partial.length === 1) {
     out.gaps.push(`${josa(`"${partial[0].text}"`, "은")} 아직 4주치 측정이 다 차지 않았어요.`);
@@ -171,7 +174,27 @@ function finish(out: Diagnosis): Diagnosis {
   }
   out.questions.sort((a, b) => (b.blank ?? -1) - (a.blank ?? -1));
   out.weekStart = out.questions[0]?.weekStart ?? null;
+  await addWeekly(out);
   return out;
+}
+
+async function addWeekly(out: Diagnosis) {
+  // 지역 질문을 먼저 넣고, 나머지는 빈칸 점수 순으로 채운다
+  const pick = out.questions
+    .filter((q) => q.blank !== null)
+    .sort((a, b) => Number(b.regional) - Number(a.regional))
+    .slice(0, WEEKLY_MAX);
+  await Promise.all(
+    pick.map(async (q) => {
+      const prevWeek = prevWeekOf(q.weekStart);
+      try {
+        const prev = await api.questionResults(q.slug, prevWeek);
+        q.weekly = { week: q.weekStart, now: q.weekNow ?? null, prevWeek, prev: weeklyBlank(prev, prevWeek) };
+      } catch {
+        q.weekly = null; // 지난주 결과를 못 받아도 진단은 그대로 보여 준다
+      }
+    }),
+  );
 }
 
 export async function diagnose(raw: string): Promise<Diagnosis> {
@@ -188,6 +211,25 @@ export async function diagnose(raw: string): Promise<Diagnosis> {
   const cats = await api.searchCategories(topic);
   const cat = pickCategory(cats);
   if (cat) return finish(await topicLens(out, cat, region));
+
+  // "제천 카페"처럼 앞말이 측정하지 않는 지역 이름일 때: 뒷말을 주제로 보고 전국 결과를 보여 준다
+  const words = topic.split(/\s+/).filter(Boolean);
+  if (!region && words.length >= 2) {
+    const place = words[0];
+    const rest = words.slice(1).join(" ");
+    const restCat = pickCategory(await api.searchCategories(rest));
+    // 앞말이 브랜드 이름이면 지역으로 보지 않는다(예: "스타벅스 라떼")
+    const placeIsBrand = restCat ? pickBrand(await api.searchEntities(place), place, true) : null;
+    if (restCat && !placeIsBrand) {
+      out.notice = `${josa(`"${place}"`, "은")} GenRank가 지역 단위로 측정하지 않는 곳이에요. 이 지역의 AI 답변이 비었다는 뜻은 아니에요. 대신 전국 "${restCat.name_ko}" 결과를 보여 드려요.`;
+      out.gaps.push(`${place}: 지역 측정 데이터 없음(측정 공백)`);
+      out.actions = [
+        { label: `전국 ${rest} 진단`, href: `/search?q=${encodeURIComponent(rest)}` },
+        { label: "지도에서 지역 고르기", href: "/" },
+      ];
+      return finish(await topicLens(out, restCat, null));
+    }
+  }
 
   const hits = await api.searchEntities(topic);
   const exact = pickBrand(hits, topic, true);
