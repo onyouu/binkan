@@ -3,7 +3,7 @@ import Link from "next/link";
 import { diagnose, errorMessage } from "@/lib/diagnose";
 import { EXAMPLES } from "@/lib/examples";
 import { api } from "@/lib/genrank";
-import { BLANK_HIGH } from "@/lib/metrics";
+import { level } from "@/lib/metrics";
 import { savedDiagnosis } from "@/lib/snapshot";
 import { typeLabel, type Diagnosis } from "@/lib/view";
 import { KoreaMap } from "../map";
@@ -18,7 +18,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 function Lead({ d }: { d: Diagnosis }) {
   const where = [d.region?.name, d.category?.name, d.brand?.name].filter(Boolean).join(" · ");
-  const hi = d.questions.filter((q) => (q.blank ?? 0) >= BLANK_HIGH).length;
+  const hi = d.questions.filter((q) => level(q.blank) === "높음").length;
   return (
     <section className="lens-head">
       <p className="eyebrow">
