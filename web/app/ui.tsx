@@ -108,7 +108,17 @@ export function Badge({ blank }: { blank: number | null }) {
   return <span className={`badge ${cls}`}>{l}</span>;
 }
 
-export function QuestionCard({ q, brand, open = false }: { q: QuestionView; brand?: string | null; open?: boolean }) {
+export function QuestionCard({
+  q,
+  brand,
+  open = false,
+  scope = false,
+}: {
+  q: QuestionView;
+  brand?: string | null;
+  open?: boolean;
+  scope?: boolean;
+}) {
   return (
     <article className="qcard" id={q.slug}>
       <details open={open}>
@@ -116,7 +126,7 @@ export function QuestionCard({ q, brand, open = false }: { q: QuestionView; bran
           <Badge blank={q.blank} />
           <span className="qtext">
             {q.text}
-            {q.regional && <em className="tag">지역</em>}
+            {q.regional ? <em className="tag">지역</em> : scope && <em className="tag gray">전국</em>}
             {q.brandShaky && <em className="tag pink">흔들림</em>}
           </span>
           <b className="qscore" title="빈칸 점수">{pct(q.blank)}</b>

@@ -169,7 +169,7 @@ function finish(out: Diagnosis): Diagnosis {
   } else if (partial.length > 1) {
     out.gaps.push(`질문 ${partial.length}개는 아직 4주치 측정이 다 차지 않았어요. 최근에 측정을 시작한 질문이라 값이 더 흔들릴 수 있어요.`);
   }
-  out.questions.sort((a, b) => Number(b.regional) - Number(a.regional) || (b.blank ?? -1) - (a.blank ?? -1));
+  out.questions.sort((a, b) => (b.blank ?? -1) - (a.blank ?? -1));
   out.weekStart = out.questions[0]?.weekStart ?? null;
   return out;
 }

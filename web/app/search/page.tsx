@@ -9,7 +9,7 @@ import { typeLabel, type Diagnosis } from "@/lib/view";
 import { KoreaMap } from "../map";
 import { Chips, Footer, Header, Icon, pct, QuestionCard } from "../ui";
 
-type Props = { searchParams: Promise<{ q?: string }> };
+type Props = { searchParams: Promise<{ q?: string; open?: string }> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { q } = await searchParams;
@@ -133,8 +133,35 @@ function RegionPanel({ d }: { d: Diagnosis }) {
   );
 }
 
+function Questions({ d, open }: { d: Diagnosis; open: string | null }) {
+  const local = d.questions.filter((x) => x.regional);
+  const national = d.questions.filter((x) => !x.regional);
+  // 링크로 고른 질문이 있으면 그것을, 없으면 첫 질문을 펼친다
+  const first = open && d.questions.some((x) => x.slug === open) ? open : (local[0] ?? national[0])?.slug;
+  const brand = d.brand?.name ?? null;
+  const groups = [
+    { key: "local", title: `${d.region?.name ?? "지역"} 질문`, items: local },
+    { key: "national", title: local.length ? "전국 공통 질문" : "질문", items: national },
+  ].filter((g) => g.items.length);
+  return (
+    <>
+      {groups.map((g) => (
+        <section key={g.key} className="questions">
+          <h2>
+            {g.title} <small>빈칸 점수 순</small>
+          </h2>
+          {g.key === "national" && local.length > 0 && <p className="hint">지역을 나누지 않고 전국 기준으로 묻는 질문이에요.</p>}
+          {g.items.map((qv) => (
+            <QuestionCard key={qv.slug} q={qv} brand={brand} open={qv.slug === first} scope={local.length > 0} />
+          ))}
+        </section>
+      ))}
+    </>
+  );
+}
+
 export default async function SearchPage({ searchParams }: Props) {
-  const { q = "" } = await searchParams;
+  const { q = "", open } = await searchParams;
   let d: Diagnosis | null = null;
   let err: string | null = null;
   if (q.trim()) {
@@ -207,12 +234,7 @@ export default async function SearchPage({ searchParams }: Props) {
       )}
 
       {d && d.questions.length > 0 && (
-        <section className="questions">
-          <h2>질문 <small>빈칸 점수 순</small></h2>
-          {d.questions.map((qv, i) => (
-            <QuestionCard key={qv.slug} q={qv} brand={d!.brand?.name ?? null} open={i === 0} />
-          ))}
-        </section>
+        <Questions d={d} open={open ?? null} />
       )}
 
       <Footer week={week} />

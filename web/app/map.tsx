@@ -7,12 +7,6 @@ export const SIDO_SHORT: Record<string, string> = {
   jeonbuk: "전북", jeonnam: "전남", gyeongbuk: "경북", gyeongnam: "경남", jeju: "제주",
 };
 
-// 작은 광역시 이름이 겹치지 않게 옮기는 값(px)
-const NUDGE: Record<string, [number, number]> = {
-  seoul: [2, 2], incheon: [-16, 8], sejong: [-14, -2], daejeon: [10, 8], gwangju: [-6, 2],
-  daegu: [0, 0], ulsan: [10, 0], busan: [8, 8], gyeonggi: [22, 26], chungnam: [-6, 0],
-};
-
 export function KoreaMap({
   values = {},
   highlight,
@@ -35,13 +29,12 @@ export function KoreaMap({
         const name = SIDO_SHORT[r.slug];
         const on = highlight ? r.slug === highlight : v > 0;
         const a = highlight ? (on ? 0.85 : 0.08) : 0.1 + 0.75 * Math.sqrt(v / max);
-        const [dx, dy] = small ? [0, 0] : NUDGE[r.slug] ?? [0, 0];
         const shape = (
           <>
             <title>{values[r.slug] !== undefined ? `${name} 측정 주제 ${v}개` : name}</title>
             <path d={r.d} style={{ ["--a" as string]: a }} className={on ? "on" : undefined} />
             {!small && (
-              <text x={r.cx + dx} y={r.cy + dy} textAnchor="middle">
+              <text x={r.cx} y={r.cy + 4} textAnchor="middle">
                 {name}
               </text>
             )}

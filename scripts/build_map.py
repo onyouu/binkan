@@ -31,6 +31,41 @@ def ring_area(r):
     return 0.5 * abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, r[1:] + r[:1])))
 
 
+def inside(pt, poly):
+    x, y = pt
+    hit = False
+    for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            hit = not hit
+    return hit
+
+
+def edge_dist(pt, poly):
+    best = float("inf")
+    for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+        dx, dy = x2 - x1, y2 - y1
+        t = 0.0 if dx == dy == 0 else max(0.0, min(1.0, ((pt[0] - x1) * dx + (pt[1] - y1) * dy) / (dx * dx + dy * dy)))
+        best = min(best, math.dist(pt, (x1 + t * dx, y1 + t * dy)))
+    return best
+
+
+def label_point(poly, step=2.0):
+    """다각형 안에서 경계와 가장 먼 점(라벨이 이웃 지역 위에 놓이지 않게)."""
+    xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+    best, where = -1.0, (sum(xs) / len(xs), sum(ys) / len(ys))
+    y = min(ys)
+    while y <= max(ys):
+        x = min(xs)
+        while x <= max(xs):
+            if inside((x, y), poly):
+                d = edge_dist((x, y), poly)
+                if d > best:
+                    best, where = d, (x, y)
+            x += step
+        y += step
+    return where
+
+
 def main(src, dst):
     feats = json.load(open(src, encoding="utf-8"))["features"]
     for f in feats:
@@ -65,8 +100,7 @@ def main(src, dst):
             parts.append("M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in kept) + "Z")
             if area > best:
                 best = area
-                cx = sum(p[0] for p in kept) / len(kept)
-                cy = sum(p[1] for p in kept) / len(kept)
+                cx, cy = label_point(kept)
         out.append({"slug": SLUG[code], "d": "".join(parts), "cx": round(cx, 1), "cy": round(cy, 1)})
     json.dump({"width": WIDTH, "height": height, "regions": out}, open(dst, "w", encoding="utf-8"), ensure_ascii=False)
 

@@ -209,8 +209,10 @@ export const BLANK_MID = 0.1;
 
 export function level(x: number | null): "높음" | "보통" | "낮음" | "판단 불가" {
   if (x === null) return "판단 불가";
-  if (x >= BLANK_HIGH) return "높음";
-  if (x >= BLANK_MID) return "보통";
+  // 화면에 보이는 점수(0~100 반올림)와 등급이 어긋나지 않게 같은 반올림으로 비교한다
+  const shown = Math.round(x * 100);
+  if (shown >= Math.round(BLANK_HIGH * 100)) return "높음";
+  if (shown >= Math.round(BLANK_MID * 100)) return "보통";
   return "낮음";
 }
 

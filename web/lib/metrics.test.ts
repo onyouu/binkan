@@ -3,6 +3,7 @@ import {
   blankScore,
   consensus,
   currentCells,
+  level,
   demand,
   disagreement,
   expectedJaccard,
@@ -200,5 +201,15 @@ describe("기타", () => {
     expect(blankScore(null, null)).toBeNull();
     expect(demand(null)).toBeNull();
     expect(demand({ naver_pc: 100, naver_mobile: null, google: 5 })).toBe(105);
+  });
+});
+
+describe("level", () => {
+  it("화면 점수 반올림과 같은 기준으로 등급을 매긴다", () => {
+    expect(level(0.197)).toBe("높음"); // 화면에는 20
+    expect(level(0.194)).toBe("보통"); // 화면에는 19
+    expect(level(0.095)).toBe("보통"); // 화면에는 10
+    expect(level(0.094)).toBe("낮음");
+    expect(level(null)).toBe("판단 불가");
   });
 });

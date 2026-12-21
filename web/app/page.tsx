@@ -65,7 +65,7 @@ export default async function Home() {
           <ol className="ranklist">
             {top.map(({ q, from }) => (
               <li key={q.slug}>
-                <Link href={`/search?q=${encodeURIComponent(from)}#${q.slug}`}>
+                <Link href={`/search?q=${encodeURIComponent(from)}&open=${q.slug}#${q.slug}`}>
                   <Badge blank={q.blank} />
                   <span className="rtext">{q.text}</span>
                   <b className="rscore">{pct(q.blank)}</b>
