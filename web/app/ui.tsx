@@ -129,14 +129,14 @@ export function QuestionCard({
             {q.regional ? <em className="tag">지역</em> : scope && <em className="tag gray">전국</em>}
             {q.brandShaky && <em className="tag pink">흔들림</em>}
           </span>
-          <b className="qscore" title="빈칸 점수">{pct(q.blank)}</b>
+          <b className="qscore" title="빈칸 점수(최근 4주 기준)">{pct(q.blank)}</b>
         </summary>
 
         <div className="qbody">
           <div className="meters">
             <Bar label="엇갈림" value={q.d?.Dprime ?? null} tone="purple" />
             <Bar label="출처 빈약" value={q.s?.S ?? null} tone="orange" />
-            <Bar label="빈칸" value={q.blank} tone="pink" />
+            <Bar label="빈칸 · 4주 기준" value={q.blank} tone="pink" />
           </div>
 
           {q.weekly && <WeekLine w={q.weekly} />}
@@ -165,7 +165,7 @@ export function QuestionCard({
                 {s.top.length ? (
                   <ol>
                     {s.top.map((t) => (
-                      <li key={t.id} className={t.agreed ? "agreed-item" : undefined}>
+                      <li key={t.id} className={t.agreed ? "agreed-item" : undefined} title={t.name}>
                         {t.name}
                       </li>
                     ))}
@@ -218,9 +218,9 @@ function WeekLine({ w }: { w: NonNullable<QuestionView["weekly"]> }) {
   const dv = delta(w);
   return (
     <p className="weekline">
-      <span className="label">주간 빈칸</span> 지난주 {pct(w.prev)} → 이번 주 {pct(w.now)}
+      <span className="label">주간 빈칸</span> (한 주치) 지난주 {pct(w.prev)} → 이번 주 {pct(w.now)}
       {dv !== null && <Delta v={dv} />}
-      <small>한 주치 답변 기준</small>
+      <small>4주 점수와 기간이 달라 숫자가 다를 수 있어요</small>
     </p>
   );
 }

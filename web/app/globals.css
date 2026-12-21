@@ -303,6 +303,7 @@ h3 { font-size: 16px; margin: 0 0 10px; }
   .panels, .duo, .basis-grid { grid-template-columns: 1fr; }
   .rank-card { order: -1; }
   .surfaces { grid-template-columns: 1fr; }
+  .surface li { white-space: normal; overflow: visible; }
   .checks li { grid-template-columns: 1fr; gap: 2px; }
   .surfaces { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }

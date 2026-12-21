@@ -4,6 +4,7 @@ import "server-only";
 
 import { api, GenRankError } from "./genrank";
 import { josa } from "./josa";
+import { isPlaceName } from "./places";
 import { parseQuery } from "./query";
 import type { Category, EntityHit, QuestionListItem, QuestionResults, Region } from "./types";
 import { buildView, prevWeekOf, regionSummary, weeklyBlank, type BrandLens, type Diagnosis } from "./view";
@@ -40,6 +41,11 @@ function sidoOf(region: Region, regions: Region[]): string | null {
     r = regions.find((x) => x.id === r!.parent_id);
   }
   return null;
+}
+
+/** 이름이 맞는 주제, 없으면 질문 문장 매치 점수가 충분한 주제 */
+function usableCategory(cats: Category[]): Category | null {
+  return pickCategory(cats) ?? (cats[0] && (cats[0].match?.score ?? 0) >= LOOSE_TOPIC_SCORE ? cats[0] : null);
 }
 
 function withRegionNotice(out: Diagnosis, hit: EntityHit, region: Region | null): Diagnosis {
@@ -129,12 +135,13 @@ async function brandLens(out: Diagnosis, hit: EntityHit): Promise<Diagnosis> {
   return out;
 }
 
-async function topicLens(out: Diagnosis, cat: Category, region: Region | null): Promise<Diagnosis> {
+async function topicLens(out: Diagnosis, cat: Category, region: Region | null, prefer: string[] = []): Promise<Diagnosis> {
   out.kind = "topic";
   out.category = { key: cat.key, name: cat.name_ko };
-  const list: QuestionListItem[] = (await api.categoryQuestions(cat.key)).filter(
-    (q) => q.status === "active" && !q.region_id,
-  );
+  const has = (t: string) => prefer.some((m) => t.includes(m));
+  const list: QuestionListItem[] = (await api.categoryQuestions(cat.key))
+    .filter((q) => q.status === "active" && !q.region_id)
+    .sort((a, b) => Number(has(b.text)) - Number(has(a.text)));
   const meta = new Map(list.map((q) => [q.slug, q]));
   let national = list.slice(0, MAX_QUESTIONS).map((q) => q.slug);
 
@@ -212,28 +219,53 @@ export async function diagnose(raw: string): Promise<Diagnosis> {
   const cat = pickCategory(cats);
   if (cat) return finish(await topicLens(out, cat, region));
 
-  // "제천 카페"처럼 앞말이 측정하지 않는 지역 이름일 때: 뒷말을 주제로 보고 전국 결과를 보여 준다
+  const hits = await api.searchEntities(topic);
+  // 이름만 같고 측정된 질문이 없는 대상(예: 일반 명사로 등록된 이름)은 브랜드로 보지 않는다
+  const tryBrand = async (hit: EntityHit | null) => {
+    if (!hit) return null;
+    const lens = await brandLens(withRegionNotice({ ...out, gaps: [...out.gaps] }, hit, region), hit);
+    return lens.questions.length ? lens : null;
+  };
+  const exact = pickBrand(hits, topic, true);
+  const exactLens = await tryBrand(exact);
+  if (exactLens) return finish(exactLens);
+  const partialHit = pickBrand(hits, topic, false);
+  const partialLens = partialHit && partialHit !== exact ? await tryBrand(partialHit) : null;
+
   const words = topic.split(/\s+/).filter(Boolean);
   if (!region && words.length >= 2) {
-    const place = words[0];
-    const rest = words.slice(1).join(" ");
-    const restCat = pickCategory(await api.searchCategories(rest));
-    // 앞말이 브랜드 이름이면 지역으로 보지 않는다(예: "스타벅스 라떼")
-    const placeIsBrand = restCat ? pickBrand(await api.searchEntities(place), place, true) : null;
-    if (restCat && !placeIsBrand) {
-      out.notice = `${josa(`"${place}"`, "은")} GenRank가 지역 단위로 측정하지 않는 곳이에요. 이 지역의 AI 답변이 비었다는 뜻은 아니에요. 대신 전국 "${restCat.name_ko}" 결과를 보여 드려요.`;
-      out.gaps.push(`${place}: 지역 측정 데이터 없음(측정 공백)`);
-      out.actions = [
-        { label: `전국 ${rest} 진단`, href: `/search?q=${encodeURIComponent(rest)}` },
-        { label: "지도에서 지역 고르기", href: "/" },
-      ];
-      return finish(await topicLens(out, restCat, null));
+    // "제천 카페": 앞말이 측정하지 않는 시·군·구 이름이면 측정 공백으로 알리고 전국 결과를 보여 준다
+    if (isPlaceName(words[0])) {
+      const place = words[0];
+      const rest = words.slice(1).join(" ");
+      const restCat = usableCategory(await api.searchCategories(rest));
+      if (restCat) {
+        out.notice = `${josa(`"${place}"`, "은")} GenRank가 지역 단위로 측정하지 않는 곳이에요. 이 지역의 AI 답변이 비었다는 뜻은 아니에요. 대신 전국 "${restCat.name_ko}" 결과를 보여 드려요.`;
+        out.gaps.push(`${place}: 지역 측정 데이터 없음(측정 공백)`);
+        out.actions = [
+          { label: `전국 ${rest} 진단`, href: `/search?q=${encodeURIComponent(rest)}` },
+          { label: "지도에서 지역 고르기", href: "/" },
+        ];
+        return finish(await topicLens(out, restCat, null));
+      }
+    }
+    // "조용한 카페", "분위기 좋은 카페": 앞말은 조건으로 보고, 뒷말 주제에서 그 말이 든 질문을 먼저 보여 준다
+    for (let i = 1; i < words.length; i++) {
+      const rest = words.slice(i).join(" ");
+      const restCat = usableCategory(await api.searchCategories(rest));
+      if (!restCat) continue;
+      const mods = words.slice(0, i);
+      if (partialLens) break; // "스타벅스 라떼"처럼 브랜드 상품이면 아래 브랜드 진단으로
+      await topicLens(out, restCat, null, mods);
+      const hit = out.questions.filter((q) => mods.some((m) => q.text.includes(m))).length;
+      const cond = josa(`"${mods.join(" ")}"`, "은");
+      out.notice = hit
+        ? `${cond} 따로 측정하는 조건이 아니라서, "${restCat.name_ko}" 주제에서 그 말이 들어간 질문 ${hit}개를 포함해 보여 드려요.`
+        : `${cond} 따로 측정하는 조건이 아니고 그 말이 들어간 질문도 없어서, "${restCat.name_ko}" 주제 전체를 보여 드려요.`;
+      out.actions = [{ label: `${rest} 전체 진단`, href: `/search?q=${encodeURIComponent(rest)}` }];
+      return finish(out);
     }
   }
-
-  const hits = await api.searchEntities(topic);
-  const exact = pickBrand(hits, topic, true);
-  if (exact) return finish(await brandLens(withRegionNotice(out, exact, region), exact));
 
   // 이름이 같은 주제·브랜드가 없으면, 질문 문장에 그 말이 자주 들어간 주제를 먼저 쓴다
   const loose = cats[0];
@@ -241,8 +273,7 @@ export async function diagnose(raw: string): Promise<Diagnosis> {
     out.notice = `${josa(`"${topic}"`, "과")} 이름이 같은 주제는 없어서, 질문에 ${josa(`"${topic}"`, "이")} 자주 들어간 "${loose.name_ko}" 주제로 보여 드려요.`;
     return finish(await topicLens(out, loose, region));
   }
-  const partial = pickBrand(hits, topic, false);
-  if (partial) return finish(await brandLens(withRegionNotice(out, partial, region), partial));
+  if (partialLens) return finish(partialLens);
   if (loose) {
     out.notice = `${josa(`"${topic}"`, "과")} 딱 맞는 주제가 없어서, 가장 가까운 "${loose.name_ko}" 주제를 보여 드려요.`;
     return finish(await topicLens(out, loose, region));
