@@ -47,19 +47,19 @@ export function SearchForm({ defaultValue = "", compact = false }: { defaultValu
   return (
     <form action="/search" method="get" className={compact ? "search compact" : "search"} role="search">
       <label htmlFor={compact ? "q2" : "q"} className="sr-only">
-        주제, 지역, 브랜드
+        기업, 브랜드, 키워드
       </label>
       <span className="search-icon"><Icon name="search" /></span>
       <input
         id={compact ? "q2" : "q"}
         name="q"
         defaultValue={defaultValue}
-        placeholder="주제, 지역, 브랜드 (예: 부산 카페)"
+        placeholder="기업, 브랜드, 키워드 (예: CJ, 카페, 부산 카페)"
         maxLength={60}
         required
         autoComplete="off"
       />
-      <button type="submit">진단하기</button>
+      <button type="submit">찾기</button>
     </form>
   );
 }
@@ -380,6 +380,10 @@ export function Method() {
         <dd>
           엇갈림 × 출처 빈약. {Math.round(BLANK_HIGH * 100)} 이상 높음, {Math.round(BLANK_MID * 100)} 이상 보통
         </dd>
+        <dt>키워드 순위</dt>
+        <dd>GenRank 카테고리 순위(주 1회). 변화는 같은 계산법(7.x) 구간에서만 비교하고, 크게 오르내리면 급상승·급하락, 주마다 백분위가 평균 8%p 넘게 움직이면 흔들림</dd>
+        <dt>이름 갈래</dt>
+        <dd>검색어가 들어간 이름이 AI 답변에 몇 가지로 나뉘어 등록됐는지(이름 검색 상위 20개 기준)</dd>
         <dt>측정 공백</dt>
         <dd>아직 측정하지 않았거나 공개 기준에 못 미친 곳. AI 답이 비었다는 뜻은 아니에요</dd>
       </dl>

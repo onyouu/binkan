@@ -1,13 +1,14 @@
 import Link from "next/link";
+import { COMPANY_EXAMPLES, KEYWORD_EXAMPLES } from "@/lib/examples";
 import { api } from "@/lib/genrank";
-import { EXAMPLES } from "@/lib/examples";
-import { savedAll } from "@/lib/snapshot";
-import type { QuestionView } from "@/lib/view";
+import { TAG_KO } from "@/lib/lens";
+import { savedLens } from "@/lib/snapshot";
 import type { Region } from "@/lib/types";
+import { Spark } from "./lens";
 import { KoreaMap } from "./map";
-import { Badge, Chips, Footer, Icon, Method, pct, Quadrant, SearchForm } from "./ui";
+import { Footer, Icon, Method, SearchForm } from "./ui";
 
-// 첫 화면은 정적으로 만들고 12시간마다 다시 만든다. 지역 현황과 주제 목록, 기준 주차에 API 요청 3건.
+// 첫 화면은 정적으로 만들고 12시간마다 다시 만든다. 지역 현황과 기준 주차에 API 요청 2건, 미리보기는 저장본.
 export const revalidate = 43200;
 
 /** 시·도마다 (자기 + 아래 시·군·구) 공개된 측정 주제 수 */
@@ -20,28 +21,24 @@ function sidoCounts(regions: Region[]): Record<string, number> {
   return out;
 }
 
-/** 예시 검색 저장본의 질문(중복 제거). 전체 질문이 아니라 이 표본에서만 고른다. */
-function samples(): { q: QuestionView; from: string }[] {
-  const seen = new Set<string>();
-  return savedAll()
-    .flatMap((d) => d.questions.map((q) => ({ q, from: d.query })))
-    .sort((a, b) => (b.q.blank ?? -1) - (a.q.blank ?? -1))
-    .filter(({ q }) => (seen.has(q.slug) ? false : (seen.add(q.slug), true)));
+function ChipRow({ label, items }: { label: string; items: readonly string[] }) {
+  return (
+    <p className="chips">
+      <span className="group">{label}</span>
+      {items.map((q) => (
+        <Link key={q} href={`/search?q=${encodeURIComponent(q)}`} className="chip">
+          {q}
+        </Link>
+      ))}
+    </p>
+  );
 }
 
 export default async function Home() {
-  const [regions, cats, week] = await Promise.all([
-    api.regions().catch(() => [] as Region[]),
-    api.topCategories().catch(() => []),
-    api.latestWeek().catch(() => null),
-  ]);
+  const [regions, week] = await Promise.all([api.regions().catch(() => [] as Region[]), api.latestWeek().catch(() => null)]);
   const counts = sidoCounts(regions);
-  const all = samples();
-  const top = all.slice(0, 6);
-  const href = (from: string, slug: string) => `/search?q=${encodeURIComponent(from)}&open=${slug}#${slug}`;
-  const points = all
-    .filter(({ q }) => q.d && q.s)
-    .map(({ q, from }) => ({ slug: q.slug, text: q.text, x: q.s!.S, y: q.d!.Dprime, blank: q.blank, href: href(from, q.slug) }));
+  const company = savedLens(COMPANY_EXAMPLES[0]);
+  const keyword = savedLens(KEYWORD_EXAMPLES[0]);
 
   return (
     <main className="wrap">
@@ -54,58 +51,65 @@ export default async function Home() {
       <section className="hero">
         <h1>AI가 아직 못 채운 곳을 찾아요</h1>
         <p className="lead">
-          우리 브랜드와 지역을 AI는 어떻게 추천할까요? 기업·지자체 정보 담당자를 위해 6개 AI의 답을 비교하고, 보완할 공식 정보를
-          찾아 드려요.
+          기업 이름을 넣으면 우리 브랜드들이 AI 추천에서 오르내리는 키워드를, 키워드를 넣으면 카테고리·지역마다 AI가 엇갈리는 빈칸을
+          보여 드려요. 기업·지자체 정보 담당자가 보완할 공식 정보를 찾는 도구예요.
         </p>
         <SearchForm />
-        <Chips items={EXAMPLES} />
+        <ChipRow label="기업" items={COMPANY_EXAMPLES} />
+        <ChipRow label="키워드·지역" items={KEYWORD_EXAMPLES} />
       </section>
 
-      <section className="duo">
-        <div className="card map-card">
-          <h2>지역</h2>
-          <KoreaMap values={counts} />
-          <p className="hint">색이 진할수록 GenRank가 측정하는 지역 주제가 많아요. 빈칸 점수가 아니라 측정 범위예요. 지역을 누르면 진단해요.</p>
-        </div>
-
-        <div className="card rank-card">
-          <h2>예시 진단에서 찾은 빈칸</h2>
-          <p className="hint top">예시 검색 {EXAMPLES.length}개에서 살펴본 질문 {all.length}개 가운데 빈칸 점수가 높은 순이에요.</p>
-          <ol className="ranklist">
-            {top.map(({ q, from }) => (
-              <li key={q.slug}>
-                <Link href={href(from, q.slug)}>
-                  <Badge blank={q.blank} />
-                  <span className="rtext">{q.text}</span>
-                  <b className="rscore">{pct(q.blank)}</b>
-                  <Icon name="arrow" size={16} />
+      <section className="home-duo">
+        {company?.kind === "company" && (
+          <div className="card">
+            <h2>
+              기업으로 보기 · {company.query} <small>키워드 {company.keywords.length}개 중 움직임 큰 4개</small>
+            </h2>
+            <div className="kw-grid">
+              {company.keywords.slice(0, 4).map((r) => (
+                <Link key={r.key} href={`/search?cat=${encodeURIComponent(r.key)}&hl=${encodeURIComponent(r.member)}`} className="kw">
+                  <span className="kw-name">{r.name}</span>
+                  <span className="kw-who">
+                    {r.member}
+                    {r.tag ? ` · ${TAG_KO[r.tag]}` : ""}
+                  </span>
+                  <span className="kw-rank">
+                    <b>{r.rank}위</b> <small>/ {r.total}</small>
+                  </span>
+                  <Spark points={r.points} w={150} h={32} />
                 </Link>
-              </li>
+              ))}
+            </div>
+            <p className="hint">
+              <Link href={`/search?q=${encodeURIComponent(company.query)}`}>{company.query} 전체 보기</Link> · {company.weekStart} 주 저장본
+            </p>
+          </div>
+        )}
+        {keyword?.kind === "keyword" && (
+          <div className="card">
+            <h2>
+              키워드로 보기 · {keyword.topic} <small>{keyword.branches.length}갈래</small>
+            </h2>
+            {keyword.branches.map((b) => (
+              <div key={b.key} className="mini-branch">
+                <b>{b.name}</b>
+                <span className="muted small"> {b.top.slice(0, 3).map((t) => t.name).join(" · ") || "지역 질문만 측정"}</span>
+              </div>
             ))}
-          </ol>
-          {cats.length > 0 && (
-            <>
-              <h2 className="mt">주제</h2>
-              <p className="chips">
-                {cats.map((c) => (
-                  <Link key={c.key} href={`/search?q=${encodeURIComponent(c.name_ko)}`} className="chip">
-                    {c.name_ko}
-                  </Link>
-                ))}
-              </p>
-            </>
-          )}
-        </div>
+            <p className="hint">
+              <Link href={`/search?q=${encodeURIComponent(keyword.query)}`}>
+                {keyword.topic} 갈래별 순위와 지역 빈칸 보기 <Icon name="arrow" size={14} />
+              </Link>
+            </p>
+          </div>
+        )}
       </section>
 
-      {points.length > 1 && (
-        <section className="card quad-card">
-          <h2>
-            정보 공백 4분면 <small>예시 질문 {points.length}개</small>
-          </h2>
-          <Quadrant points={points} />
-        </section>
-      )}
+      <section className="card map-card single">
+        <h2>지역으로 보기</h2>
+        <KoreaMap values={counts} />
+        <p className="hint">색이 진할수록 GenRank가 측정하는 지역 주제가 많아요. 빈칸 점수가 아니라 측정 범위예요. 지역을 누르면 진단해요.</p>
+      </section>
 
       <Method />
       <Footer week={week} />

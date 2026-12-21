@@ -2,6 +2,7 @@
 // 응답은 Next.js 데이터 캐시에 12시간 보관한다. 측정은 주 1회라 같은 검색이 반복돼도 쿼터를 거의 쓰지 않는다.
 import "server-only";
 
+import type { HistoryCategory } from "./lens";
 import type { Category, EntityHit, EntityOverview, QuestionListItem, QuestionResults, Region } from "./types";
 
 const BASE = process.env.GENRANK_BASE_URL ?? "https://www.genrank.com/api/v2";
@@ -55,6 +56,21 @@ export const api = {
     }).then((b) => b.questions),
   searchEntities: (q: string) =>
     get<{ entities: EntityHit[] }>("/entities/search", { q, limit: 5 }).then((b) => b.entities),
+  /** 이름 검색 상위 20개(API 상한). 기업 묶음과 이름 갈래에 쓴다. */
+  searchEntitiesWide: (q: string) =>
+    get<{ entities: EntityHit[] }>("/entities/search", { q, limit: 20 }).then((b) => b.entities),
+  /** 키워드(카테고리)별 주간 순위. 최근 8주, 키워드 30개까지. */
+  entityHistory: (id: string) =>
+    get<{ categories: HistoryCategory[] }>(`/entities/${encodeURIComponent(id)}/history`, { weeks: 8, categories: 30 }).then(
+      (b) => b.categories,
+    ),
+  category: (key: string) => get<{ category: Category }>(`/categories/${encodeURIComponent(key)}`).then((b) => b.category),
+  /** 전국 순위와 지난주 순위 */
+  rankings: (key: string, limit = 20) =>
+    get<{ week_start: string; total: number; rankings: { id: string; name: string; rank: number; previous_rank: number | null }[] }>(
+      `/categories/${encodeURIComponent(key)}/rankings`,
+      { limit },
+    ),
   entityOverview: (id: string) => get<EntityOverview>(`/entities/${encodeURIComponent(id)}/overview`),
   topCategories: () =>
     get<{ categories: Category[] }>("/categories", { limit: 1000 }).then((b) => b.categories.filter((c) => c.level === 1)),

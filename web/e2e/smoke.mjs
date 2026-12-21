@@ -27,17 +27,23 @@ const phone = { width: 390, height: 844 };
 const desk = { width: 1280, height: 900 };
 
 await check("phone-home", phone, "/", async (_p, body) => {
-  assert.ok(body.includes("예시 진단에서 찾은 빈칸"));
+  assert.ok(body.includes("기업으로 보기"), "홈 기업 미리보기가 없음");
+  assert.ok(body.includes("키워드로 보기"), "홈 키워드 미리보기가 없음");
 });
-await check("phone-saved-fallback", phone, "/search?q=" + encodeURIComponent("부산 카페"), async (_p, body) => {
+await check("phone-company-fallback", phone, "/search?q=CJ", async (page, body) => {
   assert.ok(body.includes("저장해 둔 결과"), "한도 초과 때 저장본 안내가 없음");
+  assert.ok((await page.locator(".kw").count()) > 0, "키워드 순위 타일이 없음");
+});
+await check("desktop-keyword-fallback", desk, "/search?q=" + encodeURIComponent("카페"), async (page, body) => {
+  assert.ok(body.includes("갈래로 나뉘어요"), "키워드 갈래 제목이 없음");
+  assert.ok((await page.locator("table.kgrid tbody tr").count()) > 0, "지역 × 갈래 표가 없음");
+});
+await check("phone-questions-fallback", phone, "/questions?q=" + encodeURIComponent("부산 카페"), async (page, body) => {
   assert.ok(body.includes("부산광역시 질문"), "저장본 질문 카드가 없음");
+  assert.ok((await page.locator("details[open] .qtext").count()) === 1, "첫 질문 카드가 펼쳐져 있지 않음");
 });
 await check("phone-quota-message", phone, "/search?q=" + encodeURIComponent("가평 펜션"), async (_p, body) => {
   assert.ok(body.includes("오늘 볼 수 있는 양을 다 썼어요"), "한도 초과 안내가 없음");
-});
-await check("desktop-brand-fallback", desk, "/search?q=" + encodeURIComponent("스타벅스"), async (page) => {
-  assert.ok((await page.locator("details[open] .qtext").count()) === 1, "첫 질문 카드가 펼쳐져 있지 않음");
 });
 
 await browser.close();

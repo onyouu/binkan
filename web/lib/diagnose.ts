@@ -14,7 +14,7 @@ export type { Diagnosis } from "./view";
 export const MAX_QUESTIONS = 8;
 export const MAX_BRAND_QUESTIONS = 6;
 
-function pickCategory(cats: Category[]): Category | null {
+export function pickCategory(cats: Category[]): Category | null {
   const strong = cats.filter((c) => c.match?.kind === "exact" || c.match?.kind === "name");
   if (!strong.length) return null;
   return [...strong].sort((a, b) => (b.match?.score ?? 0) - (a.match?.score ?? 0) || b.level - a.level)[0];
@@ -23,7 +23,7 @@ function pickCategory(cats: Category[]): Category | null {
 const norm = (s: string) => s.replace(/\s+/g, "").toLowerCase();
 
 /** 질문 문장 매치 점수가 이 값 이상이면 이름이 일부만 겹치는 브랜드보다 주제로 본다 */
-const LOOSE_TOPIC_SCORE = 0.4;
+export const LOOSE_TOPIC_SCORE = 0.4;
 
 function pickBrand(hits: EntityHit[], topic: string, exactOnly: boolean): EntityHit | null {
   const t = norm(topic);
@@ -34,7 +34,7 @@ function pickBrand(hits: EntityHit[], topic: string, exactOnly: boolean): Entity
 }
 
 /** 시·군·구라면 위로 올라가 시·도 slug를 찾는다(지도 강조용). */
-function sidoOf(region: Region, regions: Region[]): string | null {
+export function sidoOf(region: Region, regions: Region[]): string | null {
   let r: Region | undefined = region;
   for (let i = 0; r && i < 4; i++) {
     if (r.level === "sido") return r.slug;
@@ -290,4 +290,14 @@ export function errorMessage(e: unknown): string {
     if (e.status === 503) return "데이터를 잠깐 불러올 수 없어요. 조금 뒤에 다시 찾아보세요.";
   }
   return "결과를 불러오지 못했어요. 조금 뒤에 다시 찾아보세요.";
+}
+
+/** 키워드 화면의 칸 하나(카테고리 × 지역)를 질문 단위로 진단한다. */
+export async function diagnoseCategory(key: string, regionSlug: string | null): Promise<Diagnosis> {
+  const [cat, regions] = await Promise.all([api.category(key), api.regions()]);
+  const region = regionSlug ? (regions.find((r) => r.slug === regionSlug) ?? null) : null;
+  const out = emptyDiagnosis(region ? `${region.name_ko} ${cat.name_ko}` : cat.name_ko);
+  out.topic = cat.name_ko;
+  out.region = region ? { name: region.name_ko, slug: region.slug, sido: sidoOf(region, regions) } : null;
+  return finish(await topicLens(out, cat, region));
 }

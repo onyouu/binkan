@@ -70,7 +70,8 @@ export interface Category {
   parent_key: string | null;
   questions: number;
   regional_questions: number;
-  match?: { kind: "exact" | "name" | "question"; score: number };
+  brands?: number;
+  match?: { kind: "exact" | "name" | "question"; score: number } | null;
 }
 
 export interface Region {
@@ -89,11 +90,18 @@ export interface EntityHit {
   name: string;
   aliases: string[];
   website: string | null;
+  type?: string | null;
   categories: { key: string; name_ko: string; level: number }[];
 }
 
 export interface EntityOverview {
-  entity: { id: string; slug: string; name: string; website: string | null };
+  entity: {
+    id: string;
+    slug: string;
+    name: string;
+    website: string | null;
+    score_summary?: { trials_4w: number; mentions_4w: number; questions: number };
+  };
   categories: { key: string; name_ko: string; level: number; rank: number; total: number; questions: number }[];
   questions: { slug: string; text: string; status: "active" | "retired" }[];
   co_mentions: { id: string; name: string; answers: number }[];
