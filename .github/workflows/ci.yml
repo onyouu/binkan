@@ -32,3 +32,27 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python -m pytest -q
+
+  e2e:
+    # API가 한도에 걸린 상황(가짜 서버)에서 배포 빌드를 브라우저로 연다: 휴대폰 너비, 저장본 대체, 안내 문구
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    env:
+      GENRANK_BASE_URL: http://localhost:4010
+      GENRANK_API_KEY: dummy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node e2e/mock-api.mjs &
+      - run: npm run build
+      - run: npx next start -p 3100 &
+      - run: for i in $(seq 30); do curl -sf http://localhost:3100 > /dev/null && break; sleep 2; done
+      - run: BASE=http://localhost:3100 npm run e2e

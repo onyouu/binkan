@@ -204,6 +204,10 @@ export function QuestionCard({
               </ul>
             </div>
           )}
+
+          <p className="meta">
+            GenRank API 응답 기준 · 출처는 {q.weekStart} 주 답변 · 4주 창 {q.window.from} ~ {q.window.to} · 계산법 {q.methodology}
+          </p>
         </div>
       </details>
     </article>

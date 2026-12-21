@@ -8,7 +8,9 @@
     "start": "next start",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "snapshot": "NODE_OPTIONS=--conditions=react-server tsx scripts/snapshot.ts"
+    "snapshot": "NODE_OPTIONS=--conditions=react-server tsx scripts/snapshot.ts",
+    "e2e": "node e2e/smoke.mjs",
+    "verify": "NODE_OPTIONS=--conditions=react-server tsx scripts/verify.ts"
   },
   "dependencies": {
     "next": "^16.5.3",
@@ -20,6 +22,7 @@
     "@types/node": "^22.10.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "playwright": "^1.63.0",
     "tsx": "^4.23.16",
     "typescript": "^5.7.0",
     "vitest": "^5.1.2"
