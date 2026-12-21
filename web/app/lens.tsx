@@ -234,13 +234,21 @@ export function CompanyView({ l }: { l: CompanyLens }) {
           {l.rivals.length > 0 && (
             <div className="panel t-lilac">
               <h3>함께 추천되는 이름</h3>
+              <p className="hint top">우리 브랜드라면 묶음에 더해 같이 봐요.</p>
               <ul className="plain">
                 {l.rivals.map((r) => (
                   <li key={r.name}>
                     <Link href={`/search?q=${encodeURIComponent(r.name)}`}>
                       {r.name}
                     </Link>
-                    <small>브랜드 {r.with}개와</small>
+                    <small>
+                      브랜드 {r.with}개와 ·{" "}
+                      <Link
+                        href={`/search?q=${encodeURIComponent(l.query)}&add=${encodeURIComponent([...(l.added ?? []), r.name].slice(-3).join(","))}`}
+                      >
+                        묶음에 더하기
+                      </Link>
+                    </small>
                   </li>
                 ))}
               </ul>
